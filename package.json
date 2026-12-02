@@ -9,6 +9,7 @@
     "test": "node --test test/*.test.js",
     "survey:import": "node scripts/survey-import.js",
     "houses:import": "node scripts/houses-import.js",
+    "commute:sample": "node scripts/commute-sample.js",
     "mock-webhook": "node scripts/mock-webhook.js"
   },
   "engines": {

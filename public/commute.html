@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Commute · House Tracker</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" />
+        <span>House Tracker</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href="/">House Details</a>
+        <a href="/map">Map</a>
+        <a href="/rankings">Rankings</a>
+        <a href="/survey">Survey</a>
+        <a href="/prerequisites">Prerequisites</a>
+        <a href="/commute" aria-current="page">Commute</a>
+        <a href="/graveyard">Graveyard</a>
+        <a href="/add">Add house</a>
+        <a href="/about">About</a>
+      </nav>
+    </header>
+
+    <main id="commute-page" class="commute-page">
+      <section class="panel commute-intro">
+        <h1>Commute</h1>
+        <p class="lede">
+          Track drive times from active houses to your work locations during morning and afternoon windows
+          (America/Chicago), with live traffic when an API key is configured.
+        </p>
+        <p id="commute-provider-notice" class="banner over hidden" role="status"></p>
+        <p id="commute-demo-banner" class="banner sample hidden" role="status">
+          Showing demo sample data for screenshots — local run only (not committed).
+        </p>
+      </section>
+
+      <section class="panel commute-locations-panel" aria-labelledby="locations-heading">
+        <div class="commute-section-head">
+          <h2 id="locations-heading">Work locations</h2>
+          <p class="muted">Label + address. Geocoded on save. Inactive locations are skipped by the sampler.</p>
+        </div>
+        <ul id="locations-list" class="commute-locations-list" aria-label="Work locations"></ul>
+        <div class="commute-locations-actions">
+          <button type="button" id="location-add" class="button-link">+ Add location</button>
+          <button type="button" id="locations-save" class="button-link-solid">Save locations</button>
+        </div>
+        <p id="locations-status" class="muted commute-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel commute-settings-panel" aria-labelledby="settings-heading">
+        <div class="commute-section-head">
+          <h2 id="settings-heading">Sampling settings</h2>
+          <p class="muted">Windows, interval, weekdays, and direction per window.</p>
+        </div>
+        <div class="commute-settings-grid">
+          <label class="field">
+            Timezone
+            <input id="setting-timezone" type="text" autocomplete="off" />
+          </label>
+          <label class="field">
+            Interval (minutes)
+            <input id="setting-interval" type="number" min="1" max="120" step="1" />
+          </label>
+          <label class="field commute-toggle-field" for="setting-weekends">
+            <input id="setting-weekends" type="checkbox" />
+            Include weekends
+          </label>
+        </div>
+        <div id="windows-editor" class="commute-windows" aria-label="Time windows"></div>
+        <div class="commute-settings-actions">
+          <button type="button" id="settings-save" class="button-link-solid">Save settings</button>
+          <button type="button" id="sample-now" class="button-link">Sample now</button>
+        </div>
+        <p id="settings-status" class="muted commute-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel commute-filters-panel" aria-labelledby="filters-heading">
+        <div class="commute-section-head">
+          <h2 id="filters-heading">Results</h2>
+          <p class="muted">Filter charts and tables by house and work location.</p>
+        </div>
+        <div class="commute-filters">
+          <label class="field">
+            House
+            <select id="filter-house">
+              <option value="">All houses</option>
+            </select>
+          </label>
+          <label class="field">
+            Work location
+            <select id="filter-location">
+              <option value="">All locations</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="panel commute-chart-panel" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Distribution by time slot</h2>
+        <p class="muted">Minutes in traffic. Band is min–max; line is median.</p>
+        <div id="slot-chart" class="commute-slot-chart" aria-label="Commute duration by slot chart"></div>
+        <div id="slot-histogram" class="commute-histogram" aria-label="Commute duration histogram"></div>
+      </section>
+
+      <section class="panel commute-stats-panel" aria-labelledby="stats-heading">
+        <h2 id="stats-heading">Stats by slot</h2>
+        <div class="table-scroll">
+          <table class="commute-table" id="stats-table">
+            <thead>
+              <tr>
+                <th scope="col">Slot</th>
+                <th scope="col">Direction</th>
+                <th scope="col">n</th>
+                <th scope="col">Median</th>
+                <th scope="col">Avg</th>
+                <th scope="col">Min</th>
+                <th scope="col">Max</th>
+                <th scope="col">P90</th>
+              </tr>
+            </thead>
+            <tbody id="stats-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel commute-compare-panel" aria-labelledby="compare-heading">
+        <div class="commute-section-head">
+          <h2 id="compare-heading">House × work comparison</h2>
+          <p class="muted">Median morning and afternoon commute (minutes). Click a column to sort.</p>
+        </div>
+        <div class="table-scroll">
+          <table class="commute-table" id="compare-table">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="commute-sort" data-sort="house">House</button></th>
+                <th scope="col"><button type="button" class="commute-sort" data-sort="location">Work</button></th>
+                <th scope="col"><button type="button" class="commute-sort" data-sort="morning">Morning</button></th>
+                <th scope="col"><button type="button" class="commute-sort" data-sort="afternoon">Afternoon</button></th>
+              </tr>
+            </thead>
+            <tbody id="compare-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel commute-samples-panel" aria-labelledby="samples-heading">
+        <div class="commute-section-head">
+          <h2 id="samples-heading">Raw samples</h2>
+          <div class="commute-samples-actions">
+            <a id="samples-csv" class="button-link" href="/api/commute/samples?format=csv">Export CSV</a>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="commute-table" id="samples-table">
+            <thead>
+              <tr>
+                <th scope="col">House</th>
+                <th scope="col">Work</th>
+                <th scope="col">Date</th>
+                <th scope="col">Slot</th>
+                <th scope="col">Minutes</th>
+              </tr>
+            </thead>
+            <tbody id="samples-body"></tbody>
+          </table>
+        </div>
+        <div class="commute-pager">
+          <button type="button" id="samples-prev" class="button-link">Previous</button>
+          <span id="samples-page-label" class="muted"></span>
+          <button type="button" id="samples-next" class="button-link">Next</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/nav.js"></script>
+    <script type="module" src="/js/commute.js"></script>
+  </body>
+</html>

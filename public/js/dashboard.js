@@ -68,9 +68,13 @@ const surveySectionFill = document.querySelector("#survey-section-fill");
 const surveyEmpty = document.querySelector("#survey-empty");
 const surveyNoQuestions = document.querySelector("#survey-no-questions");
 const surveyAnswersList = document.querySelector("#survey-answers-list");
+const commuteSection = document.querySelector("#commute-section");
+const commuteEmpty = document.querySelector("#commute-empty");
+const commuteSummaryList = document.querySelector("#commute-summary-list");
 
 const STORAGE_KEY = "house-tracker:selected";
 let surveyCache = { slug: "", questions: [], sections: [], answers: [], status: null };
+let commuteCache = { slug: "", locations: [] };
 let prereqConfig = null;
 
 let chart;
@@ -683,6 +687,52 @@ function renderHouse(house) {
       if (selectedHouse()?.slug === house.slug) renderSurveySection(house);
     });
   }
+  if (commuteCache.slug === house.slug) renderCommuteSummary(house);
+  else {
+    loadCommuteSummary(house.slug).then(() => {
+      if (selectedHouse()?.slug === house.slug) renderCommuteSummary(house);
+    });
+  }
+}
+
+async function loadCommuteSummary(slug) {
+  try {
+    const res = await fetch(`/api/commute/summary/${encodeURIComponent(slug)}`);
+    if (!res.ok) throw new Error("commute summary failed");
+    const data = await res.json();
+    commuteCache = { slug, locations: data.locations || [] };
+  } catch {
+    commuteCache = { slug, locations: [] };
+  }
+}
+
+function renderCommuteSummary(house) {
+  if (!commuteSection) return;
+  const locations = commuteCache.slug === house.slug ? commuteCache.locations : [];
+  commuteSection.hidden = false;
+  if (!locations.length) {
+    if (commuteEmpty) commuteEmpty.hidden = false;
+    if (commuteSummaryList) commuteSummaryList.hidden = true;
+    return;
+  }
+  if (commuteEmpty) commuteEmpty.hidden = true;
+  if (commuteSummaryList) commuteSummaryList.hidden = false;
+  commuteSummaryList.innerHTML = locations
+    .map((loc) => {
+      const morning =
+        loc.morningMedianMinutes == null ? "—" : `${Number(loc.morningMedianMinutes).toFixed(0)} min`;
+      const afternoon =
+        loc.afternoonMedianMinutes == null
+          ? "—"
+          : `${Number(loc.afternoonMedianMinutes).toFixed(0)} min`;
+      return `
+        <li class="commute-summary-row">
+          <span class="commute-summary-label">${escapeHtml(loc.locationLabel || "Work")}</span>
+          <span class="commute-summary-meta">Morning ${escapeHtml(morning)}</span>
+          <span class="commute-summary-meta">Afternoon ${escapeHtml(afternoon)}</span>
+        </li>`;
+    })
+    .join("");
 }
 
 function preferredSlug(allHouses) {

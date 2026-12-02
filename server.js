@@ -59,6 +59,23 @@ const {
   exportCsv,
   getHousesDbPath,
 } = require("./lib/houses-db");
+const {
+  loadSettings: loadCommuteSettings,
+  saveSettings: saveCommuteSettings,
+  listLocations: listCommuteLocations,
+  getLocation: getCommuteLocation,
+  createLocation: createCommuteLocation,
+  updateLocation: updateCommuteLocation,
+  deleteLocation: deleteCommuteLocation,
+  listSamples: listCommuteSamples,
+  samplesToCsv,
+  computeStats: computeCommuteStats,
+  houseCommuteSummary,
+  sampleNow: commuteSampleNow,
+  providerStatus: commuteProviderStatus,
+  startCommuteScheduler,
+  openCommuteDb,
+} = require("./lib/commute");
 
 const app = express();
 
@@ -92,6 +109,10 @@ app.get("/survey", (_req, res) => {
 
 app.get("/prerequisites", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "prerequisites.html"));
+});
+
+app.get("/commute", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "commute.html"));
 });
 
 // Legacy fill URL → unified Survey tab (Fill / View is the default mode).
@@ -587,6 +608,154 @@ app.get("/api/prerequisites/score/:slug", (req, res) => {
   }
 });
 
+function commuteError(res, err, fallback) {
+  const status = err.statusCode || 500;
+  if (status >= 500) console.error("[api] commute error:", err);
+  return res.status(status).json({
+    error: err.message || fallback,
+    code: err.code,
+  });
+}
+
+app.get("/api/commute/provider", (_req, res) => {
+  try {
+    return res.json(commuteProviderStatus());
+  } catch (err) {
+    return commuteError(res, err, "Failed to load commute provider status.");
+  }
+});
+
+app.get("/api/commute/settings", (_req, res) => {
+  try {
+    return res.json({ settings: loadCommuteSettings(), provider: commuteProviderStatus() });
+  } catch (err) {
+    return commuteError(res, err, "Failed to load commute settings.");
+  }
+});
+
+app.put("/api/commute/settings", (req, res) => {
+  try {
+    const settings = saveCommuteSettings(req.body?.settings || req.body || {});
+    return res.json({ ok: true, settings, provider: commuteProviderStatus() });
+  } catch (err) {
+    return commuteError(res, err, "Failed to save commute settings.");
+  }
+});
+
+app.get("/api/commute/locations", (req, res) => {
+  try {
+    const includeInactive =
+      req.query.includeInactive === "1" ||
+      req.query.includeInactive === "true" ||
+      req.query.all === "1";
+    return res.json({
+      locations: listCommuteLocations({ includeInactive }),
+      provider: commuteProviderStatus(),
+    });
+  } catch (err) {
+    return commuteError(res, err, "Failed to load work locations.");
+  }
+});
+
+app.post("/api/commute/locations", async (req, res) => {
+  try {
+    const location = await createCommuteLocation(req.body || {});
+    return res.status(201).json({ ok: true, location });
+  } catch (err) {
+    return commuteError(res, err, "Failed to create work location.");
+  }
+});
+
+app.put("/api/commute/locations/:id", async (req, res) => {
+  try {
+    const location = await updateCommuteLocation(req.params.id, req.body || {});
+    return res.json({ ok: true, location });
+  } catch (err) {
+    return commuteError(res, err, "Failed to update work location.");
+  }
+});
+
+app.delete("/api/commute/locations/:id", (req, res) => {
+  try {
+    const result = deleteCommuteLocation(req.params.id);
+    return res.json(result);
+  } catch (err) {
+    return commuteError(res, err, "Failed to delete work location.");
+  }
+});
+
+app.get("/api/commute/samples", (req, res) => {
+  try {
+    const filters = {
+      house: typeof req.query.house === "string" ? req.query.house.trim() : "",
+      location: typeof req.query.location === "string" ? req.query.location.trim() : "",
+      direction: typeof req.query.direction === "string" ? req.query.direction.trim() : "",
+      from: typeof req.query.from === "string" ? req.query.from.trim() : "",
+      to: typeof req.query.to === "string" ? req.query.to.trim() : "",
+      slot: typeof req.query.slot === "string" ? req.query.slot.trim() : "",
+      offset: req.query.offset,
+      limit: req.query.limit != null ? req.query.limit : 100,
+    };
+    const result = listCommuteSamples(filters);
+    const format = String(req.query.format || "json").trim().toLowerCase();
+    if (format === "csv") {
+      // CSV export uses the filtered set without pagination.
+      const all = listCommuteSamples({ ...filters, offset: 0, limit: null });
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="commute-samples.csv"');
+      return res.send(samplesToCsv(all.samples));
+    }
+    return res.json(result);
+  } catch (err) {
+    return commuteError(res, err, "Failed to load commute samples.");
+  }
+});
+
+app.get("/api/commute/stats", (req, res) => {
+  try {
+    const filters = {
+      house: typeof req.query.house === "string" ? req.query.house.trim() : "",
+      location: typeof req.query.location === "string" ? req.query.location.trim() : "",
+      direction: typeof req.query.direction === "string" ? req.query.direction.trim() : "",
+      from: typeof req.query.from === "string" ? req.query.from.trim() : "",
+      to: typeof req.query.to === "string" ? req.query.to.trim() : "",
+    };
+    return res.json(computeCommuteStats(filters));
+  } catch (err) {
+    return commuteError(res, err, "Failed to load commute stats.");
+  }
+});
+
+app.get("/api/commute/summary/:slug", (req, res) => {
+  try {
+    const slug = String(req.params.slug || "").trim();
+    if (!slug) return res.status(400).json({ error: "Missing house slug." });
+    return res.json(houseCommuteSummary(slug));
+  } catch (err) {
+    return commuteError(res, err, "Failed to load commute summary.");
+  }
+});
+
+app.post("/api/commute/sample-now", async (req, res) => {
+  try {
+    const result = await commuteSampleNow({ force: Boolean(req.body?.force) });
+    return res.json({ ok: true, ...result, provider: commuteProviderStatus() });
+  } catch (err) {
+    return commuteError(res, err, "Failed to run commute sample.");
+  }
+});
+
+// Convenience: GET for a specific location (optional).
+app.get("/api/commute/locations/:id", (req, res) => {
+  try {
+    const location = getCommuteLocation(req.params.id);
+    if (!location) return res.status(404).json({ error: "Work location not found." });
+    return res.json({ location });
+  } catch (err) {
+    return commuteError(res, err, "Failed to load work location.");
+  }
+});
+
 function requireHouseDataToken(req, res) {
   const token = process.env.HOUSE_DATA_API_TOKEN;
   if (!token || !String(token).trim()) {
@@ -710,13 +879,21 @@ function start() {
     console.error("[houses-db] Import failed:", err.message || err);
   }
 
+  try {
+    openCommuteDb();
+  } catch (err) {
+    console.error("[commute] DB open failed:", err.message || err);
+  }
+
   const port = Number(process.env.PORT) || 3000;
   const server = app.listen(port, () => {
     console.log(`House Tracker running at http://localhost:${port}`);
   });
   const pull = startGitPullLoop();
+  const commute = startCommuteScheduler();
   const shutdown = () => {
     pull.stop();
+    commute.stop();
     server.close(() => process.exit(0));
   };
   process.on("SIGINT", shutdown);
