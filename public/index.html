@@ -29,6 +29,7 @@
         <a href="/rankings">Rankings</a>
         <a href="/survey">Survey</a>
         <a href="/prerequisites">Prerequisites</a>
+        <a href="/commute">Commute</a>
         <a href="/graveyard">Graveyard</a>
         <a href="/add">Add house</a>
         <a href="/about">About</a>
@@ -103,6 +104,15 @@
           <div class="chart-wrap">
             <canvas id="price-chart" aria-label="Listing price over time"></canvas>
           </div>
+        </section>
+
+        <section class="panel commute-summary-card" id="commute-section" hidden>
+          <div class="survey-answers-head">
+            <h2>Commute</h2>
+            <a class="button-link" href="/commute">Open Commute</a>
+          </div>
+          <p id="commute-empty" class="muted" hidden>No commute samples yet for this house.</p>
+          <ul id="commute-summary-list" class="commute-summary-list" hidden></ul>
         </section>
 
         <section class="panel survey-answers-card" id="survey-section">

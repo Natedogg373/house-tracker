@@ -40,6 +40,9 @@ Copy `.env.example` to `.env`. `.env` is gitignored; never commit secrets.
 | `NOMINATIM_USER_AGENT` | Override the Nominatim User-Agent (a default identifying this app is already set). |
 | `GEOCODE_CACHE_PATH` | Override the geocode cache file (default `data/geocode-cache.json`). |
 | `GEOCODE_PREFETCH` | Set `false` to skip background geocoding of every loaded address. |
+| `TOMTOM_API_KEY` | Default commute provider. TomTom Routing + Search (geocode). Without a key the Commute page shows a Coolify notice and the sampler is a no-op. |
+| `COMMUTE_PROVIDER` | `tomtom` (default) or `google`. |
+| `GOOGLE_MAPS_API_KEY` | Used when `COMMUTE_PROVIDER=google` (Routes API `computeRouteMatrix` + Geocoding). |
 
 House Details works without webhook env vars. Adding a house or moving one back from No longer interested needs both webhook variables. Bot **updates** to listing fields need `HOUSE_DATA_API_TOKEN`.
 
@@ -167,6 +170,20 @@ Commit `data/geofences.json` so the areas are shared.
 
 Hard filters that mirror Zillow search criteria, stored in the same SQLite file as the survey (`SURVEY_DB_PATH`). The **Prerequisites** tab (`/prerequisites`) covers Price (max), Square footage, Beds, Baths, Garage (`garageSpaces`), Lot size (`lotAcres`), Year built, HOA (`hoaMonthly` max; 0 = no HOA), Stories (max), Pool (require / exclude / don't care), Property tax (`propertyTaxAnnual` max), and minimum school ratings for elementary / middle / high (from the house’s `schoolIds` + `data/schools.json`). Each row has an enable toggle (all disabled by default) and a threshold; one global tolerance % (default 10) paints House Details metrics green / yellow / red (plus a ✓ / ~ / ✗ cue). School ratings use a fixed ±1 point yellow band instead of the percent tolerance. Missing fields stay neutral grey. `daysOnMarket` is shown on House Details when present but has no criterion. API: `GET/PUT /api/prerequisites`.
 
+### Commute
+
+Drive-time sampling from **active** houses (for sale / pending, not soft-deleted, not not-interested) to saved work locations. Data lives in the same SQLite file as houses/survey (`HOUSES_DB_PATH` / `SURVEY_DB_PATH`).
+
+1. Open the **Commute** tab (`/commute`).
+2. Add work locations (label + address). Addresses are geocoded on save.
+3. Adjust sampling windows (defaults **06:30–09:30** house→work and **15:00–18:00** work→house, **30-minute** slots, weekdays only, timezone **America/Chicago**). Direction is configurable per window; weekends can be included.
+4. Set `TOMTOM_API_KEY` in Coolify (or `.env`). Create a free key at [TomTom Developer Portal](https://developer.tomtom.com/) and enable **Routing** and **Search** (geocoding). Or set `COMMUTE_PROVIDER=google` and `GOOGLE_MAPS_API_KEY` (Routes + Geocoding APIs). **Never commit keys.** If no key is set, the page shows a clear notice and the in-process scheduler does nothing (logs once).
+5. The long-running Node process samples live-traffic drive times at each slot. Missed slots while the server was down are **not** backfilled. Duplicates are rejected (`UNIQUE` on house + location + local date + slot). Run one pass manually with `npm run commute:sample` or **Sample now** on the page (rate-limited).
+
+House Details shows a compact median morning / afternoon summary per work location. JSON export (`GET /api/data/export`) includes a `commute` section (settings, locations, samples) without changing the CSV sheet shape.
+
+API (writes are unauthenticated like survey/prerequisites — the app sits behind Tailscale): `GET/POST/PUT/DELETE /api/commute/locations`, `GET/PUT /api/commute/settings`, `GET /api/commute/samples` (filters: `house`, `location`, `from`, `to`, `direction`; `format=csv`), `GET /api/commute/stats`, `POST /api/commute/sample-now`.
+
 ### House Survey
 
 Standardized visit checklist stored in SQLite (`SURVEY_DB_PATH`, default `data/survey.db`; gitignored). The Survey nav tab (`/survey`) defaults to **Fill / View**: searchable address picker (active houses, matching House Details) and the collapsible fill UI (short title crossfades to full question; answer + notes; rating radio pills). Toggle **Edit survey** to organize questions into **sections**, tap **+** / **Add section**, then edit short title, full question text, answer type, and type-specific options (rating max, number unit, multiple-choice choices). Types: yes/no, number, rating 1..n, date, short text, multiple choice. Reorder sections and questions with ↑/↓; delete soft-archives a question so old answers remain viewable. Unassigned questions sit under **Other**.
@@ -184,11 +201,12 @@ JSON API: `GET/POST /api/survey/questions`, `PUT /api/survey/questions/:id`, `DE
 - **Rankings** (`/rankings`) — drag the grip (pointer-friendly), use up/down arrows, or type a rank number and press Enter. Saved to SQLite. Sold and not-interested houses are excluded. Click a house (not the handle, arrows, or rank input) to open House Details. Each row links to fill that house’s survey.
 - **Survey** (`/survey`) — fill/view per house by default; toggle Edit survey for the shared questionnaire. Deep link: `/survey?house=<slug>` (legacy `/survey/fill` redirects).
 - **Prerequisites** (`/prerequisites`) — enable Zillow-style thresholds (price, sqft, beds, baths, garage, lot, year built) and a global tolerance %; colors matching House Details metric boxes.
+- **Commute** (`/commute`) — work locations, sampling windows, drive-time charts/stats, and raw samples (CSV export).
 - **Graveyard** (`/graveyard`) — **Sold** (word match, so `Sold (10/1/2026)` counts) plus **No longer interested**. Sold cards show original list price, lowest list price, sale price (or Unknown), and days on market. Newest `soldDate` first; otherwise by address.
 - **Add house** (`/add`) — submit a Zillow URL or street address to the bot webhook.
 - **About** (`/about`) — what the project is, how the bot / GitHub JSON / web app fit together, and the plan to host on Cloudflare Pages with a public landing and a password-gated app.
 
-Nav on every page: House Details, Map, Rankings, Survey, Prerequisites, Graveyard, Add house, About.
+Nav on every page: House Details, Map, Rankings, Survey, Prerequisites, Commute, Graveyard, Add house, About.
 
 ## Webhook contract
 
@@ -365,7 +383,7 @@ Create an API token (**Keys & Tokens → API Tokens**) with the **deploy** permi
 
 The process **writes**:
 
-- SQLite (`SURVEY_DB_PATH` / `HOUSES_DB_PATH`) — listings, price history, interest, rankings, survey, prerequisites (gitignored `data/survey.db` locally).
+- SQLite (`SURVEY_DB_PATH` / `HOUSES_DB_PATH`) — listings, price history, interest, rankings, survey, prerequisites, commute locations/settings/samples (gitignored `data/survey.db` locally).
 - `data/geofences.json` — Map areas (`lib/geofences.js`). Override with `GEOFENCES_PATH`.
 - `data/geocode-cache.json` — Nominatim cache (`lib/geocode.js`, gitignored). Override with `GEOCODE_CACHE_PATH`.
 
