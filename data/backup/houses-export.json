@@ -1,5 +1,30 @@
 {
-  "exportedAt": "2026-12-02T05:51:15.490Z",
+  "commute": {
+    "locations": [],
+    "samples": [],
+    "settings": {
+      "includeWeekends": false,
+      "intervalMinutes": 30,
+      "timezone": "America/Chicago",
+      "windows": [
+        {
+          "direction": "to_work",
+          "end": "09:30",
+          "id": "morning",
+          "label": "Morning",
+          "start": "06:30"
+        },
+        {
+          "direction": "to_home",
+          "end": "18:00",
+          "id": "afternoon",
+          "label": "Afternoon",
+          "start": "15:00"
+        }
+      ]
+    }
+  },
+  "exportedAt": "2026-12-03T10:19:05.420Z",
   "houses": [
     {
       "address": "11901 Woodbridge Dr, Dallas, TX 75243",
@@ -8,7 +33,7 @@
       "beds": 4,
       "constructionMaterials": "Brick veneer",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.379Z",
+      "createdAt": "2026-12-02T13:49:51.698Z",
       "daysOnMarket": null,
       "fencing": "Back yard; 8-foot privacy fence",
       "fireplaceCount": 1,
@@ -233,12 +258,255 @@
       "status": "Sold (found 11/22/2026; price/date not shown; last listed $549,000)",
       "stories": 2,
       "taxAssessedValue": null,
-      "updatedAt": "2026-11-27T19:18:53.379Z",
+      "updatedAt": "2026-12-02T13:49:51.698Z",
       "water": "Public",
       "yearBuilt": 1980,
       "yearRenovated": null,
       "zestimate": 535200,
       "zillowUrl": "https://www.zillow.com/homedetails/11901-Woodbridge-Dr-Dallas-TX-75243/26890250_zpid/"
+    },
+    {
+      "address": "3903 Rive Ln, Addison, TX 75001",
+      "appliancesIncluded": "Dishwasher, Electric Cooktop, Gas Water Heater, Microwave",
+      "baths": 2.5,
+      "beds": 4,
+      "constructionMaterials": "Wood siding",
+      "cooling": "Central Air",
+      "createdAt": "2026-12-02T16:16:35.568Z",
+      "daysOnMarket": 96,
+      "fencing": null,
+      "fireplaceCount": 1,
+      "flooring": "Carpet, Ceramic Tile, Wood",
+      "foundationType": "Slab",
+      "garageSpaces": 2,
+      "hasPool": false,
+      "heating": null,
+      "hoaMonthly": 0,
+      "lastUpdated": "2026-12-02",
+      "lat": 32.946484,
+      "laundryLocation": null,
+      "listPrice": 639000,
+      "lng": -96.84723,
+      "lotAcres": 0.14,
+      "lotSizeSqft": 6098,
+      "parkingFeatures": "Garage Faces Front, Attached",
+      "patioPorch": null,
+      "photoUrl": "https://photos.zillowstatic.com/fp/25b1050fa07a1fe949e8ec9fa94c1ddd-cc_ft_1536.jpg",
+      "poolType": "none",
+      "priceHistory": [
+        {
+          "price": null,
+          "week": "2026-01-05"
+        },
+        {
+          "price": null,
+          "week": "2026-01-12"
+        },
+        {
+          "price": null,
+          "week": "2026-01-19"
+        },
+        {
+          "price": null,
+          "week": "2026-01-26"
+        },
+        {
+          "price": null,
+          "week": "2026-02-02"
+        },
+        {
+          "price": null,
+          "week": "2026-02-09"
+        },
+        {
+          "price": null,
+          "week": "2026-02-16"
+        },
+        {
+          "price": null,
+          "week": "2026-02-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-02"
+        },
+        {
+          "price": null,
+          "week": "2026-03-09"
+        },
+        {
+          "price": null,
+          "week": "2026-03-16"
+        },
+        {
+          "price": null,
+          "week": "2026-03-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-30"
+        },
+        {
+          "price": null,
+          "week": "2026-04-06"
+        },
+        {
+          "price": null,
+          "week": "2026-04-13"
+        },
+        {
+          "price": null,
+          "week": "2026-04-20"
+        },
+        {
+          "price": null,
+          "week": "2026-04-27"
+        },
+        {
+          "price": null,
+          "week": "2026-05-04"
+        },
+        {
+          "price": null,
+          "week": "2026-05-11"
+        },
+        {
+          "price": null,
+          "week": "2026-05-18"
+        },
+        {
+          "price": null,
+          "week": "2026-05-25"
+        },
+        {
+          "price": null,
+          "week": "2026-06-01"
+        },
+        {
+          "price": null,
+          "week": "2026-06-08"
+        },
+        {
+          "price": null,
+          "week": "2026-06-15"
+        },
+        {
+          "price": null,
+          "week": "2026-06-22"
+        },
+        {
+          "price": null,
+          "week": "2026-06-29"
+        },
+        {
+          "price": null,
+          "week": "2026-07-06"
+        },
+        {
+          "price": null,
+          "week": "2026-07-13"
+        },
+        {
+          "price": null,
+          "week": "2026-07-20"
+        },
+        {
+          "price": null,
+          "week": "2026-07-27"
+        },
+        {
+          "price": null,
+          "week": "2026-08-03"
+        },
+        {
+          "price": null,
+          "week": "2026-08-10"
+        },
+        {
+          "price": null,
+          "week": "2026-08-17"
+        },
+        {
+          "price": null,
+          "week": "2026-08-24"
+        },
+        {
+          "price": 659000,
+          "week": "2026-08-31"
+        },
+        {
+          "price": 659000,
+          "week": "2026-09-07"
+        },
+        {
+          "price": 659000,
+          "week": "2026-09-14"
+        },
+        {
+          "price": 659000,
+          "week": "2026-09-21"
+        },
+        {
+          "price": 659000,
+          "week": "2026-09-28"
+        },
+        {
+          "price": 659000,
+          "week": "2026-10-05"
+        },
+        {
+          "price": 659000,
+          "week": "2026-10-12"
+        },
+        {
+          "price": 659000,
+          "week": "2026-10-19"
+        },
+        {
+          "price": 659000,
+          "week": "2026-10-26"
+        },
+        {
+          "price": 659000,
+          "week": "2026-11-02"
+        },
+        {
+          "price": 659000,
+          "week": "2026-11-09"
+        },
+        {
+          "price": 639000,
+          "week": "2026-11-16"
+        },
+        {
+          "price": 639000,
+          "week": "2026-11-23"
+        },
+        {
+          "price": 639000,
+          "week": "2026-11-30"
+        }
+      ],
+      "pricePerSqft": 241,
+      "primaryOnMain": false,
+      "propertyTaxAnnual": 13487,
+      "rentZestimate": 4291,
+      "roofType": "Composition",
+      "salePrice": null,
+      "schoolIds": [],
+      "sewer": "Public Sewer",
+      "slug": "3903-rive-ln-75001",
+      "soldDate": null,
+      "sqft": 2651,
+      "status": "For sale (price cut 11/13/2026)",
+      "stories": 2,
+      "taxAssessedValue": 631420,
+      "updatedAt": "2026-12-02T16:16:35.568Z",
+      "water": "Public",
+      "yearBuilt": 1992,
+      "yearRenovated": null,
+      "zestimate": 624300,
+      "zillowUrl": "https://www.zillow.com/homedetails/3903-Rive-Ln-Addison-TX-75001/26937136_zpid/"
     },
     {
       "address": "7130 Abrams Rd, Dallas, TX 75231",
@@ -247,7 +515,7 @@
       "beds": 3,
       "constructionMaterials": "Brick",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.382Z",
+      "createdAt": "2026-12-02T13:49:51.699Z",
       "daysOnMarket": null,
       "fencing": "Privacy, Wood",
       "fireplaceCount": 1,
@@ -472,7 +740,7 @@
       "status": "Sold (found 11/22/2026; price/date not shown; last listed $699,000)",
       "stories": 2,
       "taxAssessedValue": 671960,
-      "updatedAt": "2026-11-27T19:18:53.382Z",
+      "updatedAt": "2026-12-02T13:49:51.699Z",
       "water": "Public",
       "yearBuilt": 1986,
       "yearRenovated": null,
@@ -486,7 +754,7 @@
       "beds": 3,
       "constructionMaterials": "Brick",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.383Z",
+      "createdAt": "2026-12-02T13:49:51.700Z",
       "daysOnMarket": 78,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -711,12 +979,255 @@
       "status": "For sale (price cut 11/13/2026)",
       "stories": 1,
       "taxAssessedValue": 849380,
-      "updatedAt": "2026-11-27T19:18:53.383Z",
+      "updatedAt": "2026-12-02T13:49:51.700Z",
       "water": "Public",
       "yearBuilt": 1979,
       "yearRenovated": 2021,
       "zestimate": null,
       "zillowUrl": "https://www.zillow.com/homedetails/7221-Pleasant-View-Dr-Dallas-TX-75231/26867873_zpid/"
+    },
+    {
+      "address": "7314 Walling Ln, Dallas, TX 75231",
+      "appliancesIncluded": "Convection Oven, Dishwasher, Electric Range, Disposal, Microwave",
+      "baths": 3,
+      "beds": 3,
+      "constructionMaterials": null,
+      "cooling": null,
+      "createdAt": "2026-12-02T16:19:18.415Z",
+      "daysOnMarket": 121,
+      "fencing": "Back yard",
+      "fireplaceCount": null,
+      "flooring": null,
+      "foundationType": null,
+      "garageSpaces": 1,
+      "hasPool": false,
+      "heating": null,
+      "hoaMonthly": 0,
+      "lastUpdated": "2026-12-02",
+      "lat": null,
+      "laundryLocation": null,
+      "listPrice": 850000,
+      "lng": null,
+      "lotAcres": 0.2,
+      "lotSizeSqft": 8624,
+      "parkingFeatures": "Additional Parking, Driveway, Garage, Attached, Carport (1)",
+      "patioPorch": "Deck, Patio",
+      "photoUrl": "https://photos.zillowstatic.com/fp/3717a786c833e565ca30b9cef41627fd-cc_ft_1536.jpg",
+      "poolType": "none",
+      "priceHistory": [
+        {
+          "price": null,
+          "week": "2026-01-05"
+        },
+        {
+          "price": null,
+          "week": "2026-01-12"
+        },
+        {
+          "price": null,
+          "week": "2026-01-19"
+        },
+        {
+          "price": null,
+          "week": "2026-01-26"
+        },
+        {
+          "price": null,
+          "week": "2026-02-02"
+        },
+        {
+          "price": null,
+          "week": "2026-02-09"
+        },
+        {
+          "price": null,
+          "week": "2026-02-16"
+        },
+        {
+          "price": null,
+          "week": "2026-02-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-02"
+        },
+        {
+          "price": null,
+          "week": "2026-03-09"
+        },
+        {
+          "price": null,
+          "week": "2026-03-16"
+        },
+        {
+          "price": null,
+          "week": "2026-03-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-30"
+        },
+        {
+          "price": null,
+          "week": "2026-04-06"
+        },
+        {
+          "price": null,
+          "week": "2026-04-13"
+        },
+        {
+          "price": null,
+          "week": "2026-04-20"
+        },
+        {
+          "price": null,
+          "week": "2026-04-27"
+        },
+        {
+          "price": null,
+          "week": "2026-05-04"
+        },
+        {
+          "price": null,
+          "week": "2026-05-11"
+        },
+        {
+          "price": null,
+          "week": "2026-05-18"
+        },
+        {
+          "price": null,
+          "week": "2026-05-25"
+        },
+        {
+          "price": null,
+          "week": "2026-06-01"
+        },
+        {
+          "price": null,
+          "week": "2026-06-08"
+        },
+        {
+          "price": null,
+          "week": "2026-06-15"
+        },
+        {
+          "price": null,
+          "week": "2026-06-22"
+        },
+        {
+          "price": null,
+          "week": "2026-06-29"
+        },
+        {
+          "price": null,
+          "week": "2026-07-06"
+        },
+        {
+          "price": null,
+          "week": "2026-07-13"
+        },
+        {
+          "price": null,
+          "week": "2026-07-20"
+        },
+        {
+          "price": null,
+          "week": "2026-07-27"
+        },
+        {
+          "price": 879000,
+          "week": "2026-08-03"
+        },
+        {
+          "price": 879000,
+          "week": "2026-08-10"
+        },
+        {
+          "price": 879000,
+          "week": "2026-08-17"
+        },
+        {
+          "price": 879000,
+          "week": "2026-08-24"
+        },
+        {
+          "price": 865000,
+          "week": "2026-08-31"
+        },
+        {
+          "price": 865000,
+          "week": "2026-09-07"
+        },
+        {
+          "price": 865000,
+          "week": "2026-09-14"
+        },
+        {
+          "price": 865000,
+          "week": "2026-09-21"
+        },
+        {
+          "price": 850000,
+          "week": "2026-09-28"
+        },
+        {
+          "price": 850000,
+          "week": "2026-10-05"
+        },
+        {
+          "price": 850000,
+          "week": "2026-10-12"
+        },
+        {
+          "price": 850000,
+          "week": "2026-10-19"
+        },
+        {
+          "price": 850000,
+          "week": "2026-10-26"
+        },
+        {
+          "price": 850000,
+          "week": "2026-11-02"
+        },
+        {
+          "price": 850000,
+          "week": "2026-11-09"
+        },
+        {
+          "price": 850000,
+          "week": "2026-11-16"
+        },
+        {
+          "price": 850000,
+          "week": "2026-11-23"
+        },
+        {
+          "price": 850000,
+          "week": "2026-11-30"
+        }
+      ],
+      "pricePerSqft": 310,
+      "primaryOnMain": null,
+      "propertyTaxAnnual": 15110,
+      "rentZestimate": 3965,
+      "roofType": null,
+      "salePrice": null,
+      "schoolIds": [],
+      "sewer": "Public Sewer",
+      "slug": "7314-walling-ln-75231",
+      "soldDate": null,
+      "sqft": 2741,
+      "status": "For sale (price cut 9/23/2026)",
+      "stories": 2,
+      "taxAssessedValue": 678560,
+      "updatedAt": "2026-12-02T16:19:18.415Z",
+      "water": "Public",
+      "yearBuilt": 1981,
+      "yearRenovated": null,
+      "zestimate": 823600,
+      "zillowUrl": "https://www.zillow.com/homedetails/7314-Walling-Ln-Dallas-TX-75231/26751231_zpid/"
     },
     {
       "address": "7738 Lemmonwood Dr, Dallas, TX 75231",
@@ -725,7 +1236,7 @@
       "beds": 3,
       "constructionMaterials": "Brick, Fiber Cement",
       "cooling": "Central Air",
-      "createdAt": "2026-11-27T19:18:53.383Z",
+      "createdAt": "2026-12-02T13:49:51.700Z",
       "daysOnMarket": 36,
       "fencing": "Electric, Wood",
       "fireplaceCount": 1,
@@ -950,7 +1461,7 @@
       "status": "For sale (listed 10/21/2026)",
       "stories": 1,
       "taxAssessedValue": 640710,
-      "updatedAt": "2026-11-27T19:18:53.383Z",
+      "updatedAt": "2026-12-02T13:49:51.700Z",
       "water": null,
       "yearBuilt": 1977,
       "yearRenovated": 1985,
@@ -964,7 +1475,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": "Central Air, Electric",
-      "createdAt": "2026-11-27T19:18:53.384Z",
+      "createdAt": "2026-12-02T13:49:51.701Z",
       "daysOnMarket": 204,
       "fencing": "Fenced, Full, Wood",
       "fireplaceCount": 1,
@@ -1189,7 +1700,7 @@
       "status": "For sale (price cut 11/19/2026)",
       "stories": 1,
       "taxAssessedValue": 618790,
-      "updatedAt": "2026-11-27T19:18:53.384Z",
+      "updatedAt": "2026-12-02T13:49:51.701Z",
       "water": "Public",
       "yearBuilt": 1978,
       "yearRenovated": null,
@@ -1203,7 +1714,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": null,
-      "createdAt": "2026-11-27T19:18:53.385Z",
+      "createdAt": "2026-12-02T13:49:51.702Z",
       "daysOnMarket": null,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -1428,7 +1939,7 @@
       "status": "Sold (10/30/2026; price not shown; last listed $738,000)",
       "stories": 1,
       "taxAssessedValue": null,
-      "updatedAt": "2026-11-27T19:18:53.385Z",
+      "updatedAt": "2026-12-02T13:49:51.702Z",
       "water": "Public",
       "yearBuilt": 1978,
       "yearRenovated": null,
@@ -1442,7 +1953,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.385Z",
+      "createdAt": "2026-12-02T13:49:51.702Z",
       "daysOnMarket": 14,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -1667,7 +2178,7 @@
       "status": "For sale (back on market 11/2/2026; price cut 11/3/2026)",
       "stories": 1,
       "taxAssessedValue": 658060,
-      "updatedAt": "2026-11-27T19:18:53.385Z",
+      "updatedAt": "2026-12-02T13:49:51.702Z",
       "water": "Public",
       "yearBuilt": 1976,
       "yearRenovated": null,
@@ -1681,7 +2192,7 @@
       "beds": 3,
       "constructionMaterials": "Brick",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.386Z",
+      "createdAt": "2026-12-02T13:49:51.703Z",
       "daysOnMarket": null,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -1906,7 +2417,7 @@
       "status": "Sold (10/8/2026; price not shown; last listed $685,000)",
       "stories": 2,
       "taxAssessedValue": 600000,
-      "updatedAt": "2026-11-27T19:18:53.386Z",
+      "updatedAt": "2026-12-02T13:49:51.703Z",
       "water": "Public",
       "yearBuilt": 1999,
       "yearRenovated": null,
@@ -1920,7 +2431,7 @@
       "beds": 3,
       "constructionMaterials": "Brick veneer",
       "cooling": "Attic Fan, Central Air, Electric",
-      "createdAt": "2026-11-27T19:18:53.386Z",
+      "createdAt": "2026-12-02T13:49:51.703Z",
       "daysOnMarket": 55,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -2145,7 +2656,7 @@
       "status": "For sale (price cut 11/3/2026)",
       "stories": 1,
       "taxAssessedValue": 663000,
-      "updatedAt": "2026-11-27T19:18:53.386Z",
+      "updatedAt": "2026-12-02T13:49:51.703Z",
       "water": "Public",
       "yearBuilt": 1979,
       "yearRenovated": null,
@@ -2159,7 +2670,7 @@
       "beds": 3,
       "constructionMaterials": "Brick",
       "cooling": "Central",
-      "createdAt": "2026-11-27T19:18:53.387Z",
+      "createdAt": "2026-12-02T13:49:51.704Z",
       "daysOnMarket": null,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -2384,7 +2895,7 @@
       "status": "Sold (found 10/18/2026; price/date not shown; last listed $615,000)",
       "stories": 2,
       "taxAssessedValue": 579600,
-      "updatedAt": "2026-11-27T19:18:53.387Z",
+      "updatedAt": "2026-12-02T13:49:51.704Z",
       "water": "Public",
       "yearBuilt": 1999,
       "yearRenovated": null,
@@ -2398,7 +2909,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": "Ceiling Fan(s), Central Air, Electric",
-      "createdAt": "2026-11-27T19:18:53.388Z",
+      "createdAt": "2026-12-02T13:49:51.704Z",
       "daysOnMarket": 111,
       "fencing": null,
       "fireplaceCount": null,
@@ -2623,7 +3134,7 @@
       "status": "For sale (back on market, found 11/15/2026)",
       "stories": 2,
       "taxAssessedValue": null,
-      "updatedAt": "2026-11-27T19:18:53.388Z",
+      "updatedAt": "2026-12-02T13:49:51.704Z",
       "water": "Public",
       "yearBuilt": 1973,
       "yearRenovated": null,
@@ -2637,7 +3148,7 @@
       "beds": 4,
       "constructionMaterials": "Brick veneer",
       "cooling": "Ceiling Fan(s), Central Air",
-      "createdAt": "2026-11-27T19:18:53.388Z",
+      "createdAt": "2026-12-02T13:49:51.705Z",
       "daysOnMarket": 187,
       "fencing": "Wood",
       "fireplaceCount": 2,
@@ -2862,7 +3373,7 @@
       "status": "For sale (price cut 10/29/2026)",
       "stories": 1.5,
       "taxAssessedValue": 497000,
-      "updatedAt": "2026-11-27T19:18:53.388Z",
+      "updatedAt": "2026-12-02T13:49:51.705Z",
       "water": null,
       "yearBuilt": 1976,
       "yearRenovated": null,
@@ -2876,7 +3387,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": null,
-      "createdAt": "2026-11-27T19:18:53.389Z",
+      "createdAt": "2026-12-02T13:49:51.706Z",
       "daysOnMarket": null,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -3101,7 +3612,7 @@
       "status": "Sold (11/25/2026; price not shown; last listed $719,000)",
       "stories": 1,
       "taxAssessedValue": 626080,
-      "updatedAt": "2026-11-27T19:18:53.389Z",
+      "updatedAt": "2026-12-02T13:49:51.706Z",
       "water": "Public",
       "yearBuilt": 1972,
       "yearRenovated": null,
@@ -3115,7 +3626,7 @@
       "beds": 3,
       "constructionMaterials": "Brick",
       "cooling": "Central Air, Ceiling Fan(s), Electric, Zoned",
-      "createdAt": "2026-11-27T19:18:53.389Z",
+      "createdAt": "2026-12-02T13:49:51.706Z",
       "daysOnMarket": null,
       "fencing": "Wood",
       "fireplaceCount": 1,
@@ -3340,7 +3851,7 @@
       "status": "Sold (found 11/8/2026; price/date not shown; last listed $600,000)",
       "stories": 2,
       "taxAssessedValue": 666720,
-      "updatedAt": "2026-11-27T19:18:53.389Z",
+      "updatedAt": "2026-12-02T13:49:51.706Z",
       "water": "Public",
       "yearBuilt": 1973,
       "yearRenovated": null,
@@ -3354,7 +3865,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": "Central Air",
-      "createdAt": "2026-11-27T19:18:53.390Z",
+      "createdAt": "2026-12-02T13:49:51.707Z",
       "daysOnMarket": 55,
       "fencing": "Gate, Masonry, Wood",
       "fireplaceCount": 1,
@@ -3579,7 +4090,7 @@
       "status": "For sale (price cut 11/5/2026)",
       "stories": 1,
       "taxAssessedValue": 759420,
-      "updatedAt": "2026-11-27T19:18:53.390Z",
+      "updatedAt": "2026-12-02T13:49:51.707Z",
       "water": null,
       "yearBuilt": 1971,
       "yearRenovated": null,
@@ -3593,7 +4104,7 @@
       "beds": 4,
       "constructionMaterials": "Brick",
       "cooling": null,
-      "createdAt": "2026-11-27T19:18:53.390Z",
+      "createdAt": "2026-12-02T13:49:51.707Z",
       "daysOnMarket": null,
       "fencing": "Metal, Wrought Iron",
       "fireplaceCount": 1,
@@ -3818,7 +4329,7 @@
       "status": "Sold (10/30/2026; price not shown; last listed $525,000)",
       "stories": 1,
       "taxAssessedValue": null,
-      "updatedAt": "2026-11-27T19:18:53.390Z",
+      "updatedAt": "2026-12-02T13:49:51.707Z",
       "water": "Public",
       "yearBuilt": 1979,
       "yearRenovated": null,
