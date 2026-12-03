@@ -48,6 +48,22 @@
           "title": "Foundation",
           "text": "Has the foundation been repaired or redone? (Note when, by whom, and any transferable warranty.)",
           "type": "yes_no"
+        },
+        {
+          "title": "Outlets",
+          "text": "How many electrical outlets are there inside? (Note rooms that seem short on outlets, any two-prong/ungrounded ones, and GFCI outlets in the kitchen and bathrooms.)",
+          "type": "number",
+          "unit": "outlets"
+        },
+        {
+          "title": "Outdoor outlets",
+          "text": "How many outdoor outlets are there? (Note where they are, and whether they are GFCI with weatherproof covers.)",
+          "type": "number"
+        },
+        {
+          "title": "Water issues",
+          "text": "Have there been any water issues in the house (leaks, flooding, plumbing problems, water damage)? (Note when, where, and what was done to fix it.)",
+          "type": "yes_no"
         }
       ]
     },

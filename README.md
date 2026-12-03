@@ -396,15 +396,24 @@ Seed / backup only (not live after first import):
 
 Do **not** bind-mount the whole `data/` directory over the checkout. That would hide seed JSON and schools. Because geofence JSON saves `rename` a sibling `.tmp` file, persist a **directory**, not a single-file bind (rename across filesystems fails).
 
-**Persistent storage:** Point `SURVEY_DB_PATH` at a Coolify persistent volume (for example `/persist/survey.db`) so listings, visit notes, and prerequisite thresholds survive redeploys. Leave `HOUSES_DB_PATH` unset so houses share that same file. Railpack does not need a native SQLite addon — the app uses Node’s built-in `node:sqlite` (Node **≥ 22.5**).
+### Persistent storage (Coolify)
 
-In Coolify, mount a persistent volume at a writable directory (for example `/persist`) and set:
+Mount a Coolify Persistent Storage volume at `/persist`. Without it (and the DB path env vars below), the SQLite file lives inside the container and is wiped on every deploy. Railpack does not need a native SQLite addon — the app uses Node’s built-in `node:sqlite` (Node **≥ 22.5**).
+
+Required env vars in Coolify:
+
+```
+SURVEY_DB_PATH=/persist/survey.db
+HOUSES_DB_PATH=/persist/survey.db
+HOUSE_DATA_API_TOKEN=<long random secret>
+TOMTOM_API_KEY=<TomTom Routing + Search key>
+```
+
+Also persist geofence / geocode files if you use those features:
 
 ```
 GEOFENCES_PATH=/persist/geofences.json
 GEOCODE_CACHE_PATH=/persist/geocode-cache.json
-SURVEY_DB_PATH=/persist/survey.db
-HOUSE_DATA_API_TOKEN=<long random secret>
 ```
 
 On first boot with an empty houses table, the app imports committed `data/houses/*.json` (+ interest/rankings). After that the DB is authoritative; the bot should write via the House data API and rebuild the Google Sheet from `/api/data/export`.

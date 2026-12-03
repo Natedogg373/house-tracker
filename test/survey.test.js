@@ -298,7 +298,7 @@ describe("survey storage", () => {
     const seeded = maybeSeedSurveyFromFile(DEFAULT_SURVEY_SEED_PATH);
     assert.equal(seeded.seeded, true);
     assert.equal(listSections().length, 6);
-    assert.equal(listQuestions().length, 20);
+    assert.equal(listQuestions().length, 23);
 
     const kitchenSpace = listQuestions().find((q) => q.title === "Kitchen space");
     assert.ok(kitchenSpace);
@@ -320,7 +320,7 @@ describe("survey storage", () => {
     const again = maybeSeedSurveyFromFile(DEFAULT_SURVEY_SEED_PATH);
     assert.equal(again.seeded, false);
     assert.equal(again.reason, "already_has_questions");
-    assert.equal(listQuestions().length, 20);
+    assert.equal(listQuestions().length, 23);
 
     // Soft-deleted questions still block re-seed.
     resetSurveyDb(path.join(os.tmpdir(), `survey-seed-archived-${process.pid}-${Date.now()}.db`));
