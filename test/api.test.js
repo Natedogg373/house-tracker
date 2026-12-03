@@ -79,6 +79,41 @@ describe("API", () => {
     assert.ok(mediaIdx !== -1 && addressIdx !== -1 && metricsIdx !== -1);
     assert.ok(addressIdx < mediaIdx, "house photo should appear after the address title");
     assert.ok(mediaIdx < metricsIdx, "house photo should appear before price/stats");
+    assert.match(html, /rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/);
+    assert.match(html, /rel="manifest"[^>]*href="\/site\.webmanifest"/);
+    assert.match(html, /rel="icon"[^>]*href="\/favicon-32\.png"/);
+    assert.match(html, /name="apple-mobile-web-app-title"[^>]*content="Houses"/);
+    assert.match(html, /name="theme-color"[^>]*content="#00688f"/);
+  });
+
+  it("serves app icons and web manifest", async () => {
+    const assets = [
+      { path: "/apple-touch-icon.png", type: "image/png" },
+      { path: "/icon-192.png", type: "image/png" },
+      { path: "/icon-512.png", type: "image/png" },
+      { path: "/favicon-32.png", type: "image/png" },
+      { path: "/site.webmanifest", type: "application/manifest+json" },
+    ];
+    for (const asset of assets) {
+      const res = await fetch(`http://127.0.0.1:${port}${asset.path}`);
+      assert.equal(res.status, 200, asset.path);
+      assert.match(res.headers.get("content-type") || "", new RegExp(asset.type.replace("+", "\\+")));
+      const buf = Buffer.from(await res.arrayBuffer());
+      assert.ok(buf.length > 0, `${asset.path} should not be empty`);
+      if (asset.type === "image/png") {
+        assert.equal(buf[0], 0x89);
+        assert.equal(buf.toString("ascii", 1, 4), "PNG");
+      }
+    }
+
+    const manifestRes = await fetch(`http://127.0.0.1:${port}/site.webmanifest`);
+    const manifest = await manifestRes.json();
+    assert.equal(manifest.name, "House Tracker");
+    assert.equal(manifest.short_name, "Houses");
+    assert.equal(manifest.theme_color, "#00688f");
+    assert.ok(Array.isArray(manifest.icons));
+    assert.ok(manifest.icons.some((icon) => icon.src === "/icon-192.png" && icon.sizes === "192x192"));
+    assert.ok(manifest.icons.some((icon) => icon.src === "/icon-512.png" && icon.sizes === "512x512"));
   });
 
   it("serves the add page", async () => {
