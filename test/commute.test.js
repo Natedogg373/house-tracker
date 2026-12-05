@@ -222,6 +222,16 @@ describe("commute API", () => {
     closeCommuteDb();
   });
 
+  it("wraps window time inputs and styles them for iOS Safari width", () => {
+    const css = fs.readFileSync(path.join(__dirname, "../public/css/styles.css"), "utf8");
+    const js = fs.readFileSync(path.join(__dirname, "../public/js/commute.js"), "utf8");
+    assert.match(js, /commute-time-wrap/);
+    assert.match(js, /type="time"/);
+    assert.match(css, /\.commute-time-wrap/);
+    assert.match(css, /input\[type="time"\].*-webkit-appearance:\s*none/s);
+    assert.match(css, /::-webkit-datetime-edit/);
+  });
+
   it("serves the Commute page and settings/locations endpoints", async () => {
     const page = await fetch(`http://127.0.0.1:${port}/commute`);
     const html = await page.text();
