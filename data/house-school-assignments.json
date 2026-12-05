@@ -1,0 +1,35 @@
+{
+  "description": "Idempotent house→school links merged into the live houses DB on startup. Only adds missing schoolIds; never removes or overwrites existing ids on other houses.",
+  "assignments": {
+    "3903-rive-ln-75001": [
+      "bush-elementary",
+      "ewell-d-walker-middle",
+      "wt-white-high"
+    ],
+    "14007-highmark-sq-75254": [
+      "anne-frank-elementary",
+      "benjamin-franklin-middle",
+      "hillcrest-high"
+    ],
+    "14784-lochinvar-ct-75254": [
+      "anne-frank-elementary",
+      "benjamin-franklin-middle",
+      "hillcrest-high"
+    ],
+    "6007-highplace-cir-75254": [
+      "anne-frank-elementary",
+      "benjamin-franklin-middle",
+      "hillcrest-high"
+    ],
+    "7314-walling-ln-75231": [
+      "ll-hotchkiss-elementary",
+      "sam-tasby-middle",
+      "emmett-j-conrad-high"
+    ],
+    "8518-richardson-branch-trl-75243": [
+      "moss-haven-elementary",
+      "forest-meadow-middle",
+      "lake-highlands-high"
+    ]
+  }
+}

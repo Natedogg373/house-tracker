@@ -23,6 +23,9 @@ const {
   closeHousesDb,
   importHousesFromDisk,
   maybeImportHousesFromDisk,
+  mergeMissingHouseSchoolIds,
+  maybeMergeHouseSchoolAssignments,
+  loadHouseSchoolAssignments,
   countHouses,
   listHouses,
   getHouseRow,
@@ -37,6 +40,7 @@ const {
   loadRankingsFromDb,
   saveRankingsToDb,
   HOUSES_DIR,
+  DEFAULT_HOUSE_SCHOOL_ASSIGNMENTS_PATH,
 } = require("../lib/houses-db");
 const { resolveHouses, SAMPLE_DIR } = require("../lib/houses");
 const { app } = require("../server");
@@ -273,6 +277,114 @@ describe("houses DB writes + export", () => {
       () => appendPricePoint("missing", { week: "2026-01-05", price: 1 }),
       (err) => err.statusCode === 404
     );
+  });
+});
+
+describe("house school assignment merge", () => {
+  beforeEach(() => {
+    resetHousesDb(path.join(os.tmpdir(), `houses-schools-${process.pid}-${Date.now()}.db`));
+  });
+
+  after(() => {
+    closeHousesDb();
+  });
+
+  it("loads the committed assignment seed map", () => {
+    const loaded = loadHouseSchoolAssignments(DEFAULT_HOUSE_SCHOOL_ASSIGNMENTS_PATH);
+    assert.equal(loaded.source, "file");
+    assert.deepEqual(loaded.assignments["3903-rive-ln-75001"], [
+      "bush-elementary",
+      "ewell-d-walker-middle",
+      "wt-white-high",
+    ]);
+    assert.deepEqual(loaded.assignments["8518-richardson-branch-trl-75243"], [
+      "moss-haven-elementary",
+      "forest-meadow-middle",
+      "lake-highlands-high",
+    ]);
+  });
+
+  it("adds missing schoolIds only and is idempotent", () => {
+    upsertHouse("3903-rive-ln-75001", { address: "3903 Rive Ln", schoolIds: [] });
+    upsertHouse("other-house", {
+      address: "Keep Me",
+      schoolIds: ["hexter-elementary", "robert-t-hill-middle", "bryan-adams-high"],
+    });
+    upsertHouse("8518-richardson-branch-trl-75243", {
+      address: "8518 Richardson Branch",
+      schoolIds: ["moss-haven-elementary"],
+    });
+
+    const first = mergeMissingHouseSchoolIds({
+      "3903-rive-ln-75001": ["bush-elementary", "ewell-d-walker-middle", "wt-white-high"],
+      "8518-richardson-branch-trl-75243": [
+        "moss-haven-elementary",
+        "forest-meadow-middle",
+        "lake-highlands-high",
+      ],
+      "missing-house": ["bush-elementary"],
+    });
+    assert.equal(first.updated, 2);
+    assert.equal(first.missingHouses, 1);
+    assert.deepEqual(getHouseRow("3903-rive-ln-75001").schoolIds, [
+      "bush-elementary",
+      "ewell-d-walker-middle",
+      "wt-white-high",
+    ]);
+    assert.deepEqual(getHouseRow("8518-richardson-branch-trl-75243").schoolIds, [
+      "moss-haven-elementary",
+      "forest-meadow-middle",
+      "lake-highlands-high",
+    ]);
+    assert.deepEqual(getHouseRow("other-house").schoolIds, [
+      "hexter-elementary",
+      "robert-t-hill-middle",
+      "bryan-adams-high",
+    ]);
+
+    const second = mergeMissingHouseSchoolIds({
+      "3903-rive-ln-75001": ["bush-elementary", "ewell-d-walker-middle", "wt-white-high"],
+      "8518-richardson-branch-trl-75243": [
+        "moss-haven-elementary",
+        "forest-meadow-middle",
+        "lake-highlands-high",
+      ],
+    });
+    assert.equal(second.updated, 0);
+    assert.equal(second.unchanged, 2);
+    assert.deepEqual(getHouseRow("other-house").schoolIds, [
+      "hexter-elementary",
+      "robert-t-hill-middle",
+      "bryan-adams-high",
+    ]);
+  });
+
+  it("never removes existing schoolIds when merging", () => {
+    upsertHouse("7314-walling-ln-75231", {
+      address: "7314 Walling",
+      schoolIds: ["keep-me", "ll-hotchkiss-elementary"],
+    });
+    const result = mergeMissingHouseSchoolIds({
+      "7314-walling-ln-75231": ["ll-hotchkiss-elementary", "sam-tasby-middle", "emmett-j-conrad-high"],
+    });
+    assert.equal(result.updated, 1);
+    assert.deepEqual(getHouseRow("7314-walling-ln-75231").schoolIds, [
+      "keep-me",
+      "ll-hotchkiss-elementary",
+      "sam-tasby-middle",
+      "emmett-j-conrad-high",
+    ]);
+  });
+
+  it("maybeMergeHouseSchoolAssignments uses the committed seed file", () => {
+    upsertHouse("14007-highmark-sq-75254", { address: "14007 Highmark", schoolIds: [] });
+    const result = maybeMergeHouseSchoolAssignments();
+    assert.ok(result.updated >= 1);
+    assert.deepEqual(getHouseRow("14007-highmark-sq-75254").schoolIds, [
+      "anne-frank-elementary",
+      "benjamin-franklin-middle",
+      "hillcrest-high",
+    ]);
   });
 });
 

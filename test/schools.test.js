@@ -144,6 +144,31 @@ describe("resolveSchools", () => {
 
     const live = resolveSchools({ source: "houses", schoolsPath: DEFAULT_SCHOOLS_PATH });
     assert.equal(live.source, "file");
-    assert.equal(live.schools.length, 14);
+    assert.equal(live.schools.length, 23);
+  });
+
+  it("includes the new Dallas ISD campuses used by recently added houses", () => {
+    const loaded = loadSchoolsFromFile(DEFAULT_SCHOOLS_PATH);
+    const byId = new Map(loaded.schools.map((school) => [school.id, school]));
+    for (const id of [
+      "bush-elementary",
+      "ewell-d-walker-middle",
+      "wt-white-high",
+      "anne-frank-elementary",
+      "benjamin-franklin-middle",
+      "hillcrest-high",
+      "ll-hotchkiss-elementary",
+      "sam-tasby-middle",
+      "emmett-j-conrad-high",
+    ]) {
+      assert.ok(byId.has(id), `missing ${id}`);
+      assert.equal(byId.get(id).district, "Dallas ISD");
+      assert.equal(typeof byId.get(id).rating, "number");
+      assert.ok(byId.get(id).address);
+      assert.ok(byId.get(id).ratingSource);
+    }
+    assert.equal(byId.get("ll-hotchkiss-elementary").level, "elementary");
+    assert.equal(byId.get("bush-elementary").rating, 5);
+    assert.equal(byId.get("anne-frank-elementary").rating, 7);
   });
 });

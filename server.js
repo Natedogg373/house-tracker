@@ -58,6 +58,7 @@ const {
   exportAllData,
   exportCsv,
   getHousesDbPath,
+  maybeMergeHouseSchoolAssignments,
 } = require("./lib/houses-db");
 const {
   loadSettings: loadCommuteSettings,
@@ -884,6 +885,17 @@ function start() {
     }
   } catch (err) {
     console.error("[houses-db] Import failed:", err.message || err);
+  }
+
+  try {
+    const schoolMerge = maybeMergeHouseSchoolAssignments();
+    if (schoolMerge.updated) {
+      console.log(
+        `[houses-db] Merged schoolIds onto ${schoolMerge.updated} house(s) (${schoolMerge.unchanged} already complete, ${schoolMerge.missingHouses} missing)`
+      );
+    }
+  } catch (err) {
+    console.error("[houses-db] School assignment merge failed:", err.message || err);
   }
 
   try {

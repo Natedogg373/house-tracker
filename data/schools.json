@@ -153,6 +153,105 @@
       "lng": -96.6933,
       "greatSchoolsRating": 4,
       "ratingSource": "https://www.greatschools.org/texas/richardson/5704-Berkner-High-School/"
+    },
+    {
+      "id": "bush-elementary",
+      "name": "George Herbert Walker Bush Elementary",
+      "level": "elementary",
+      "district": "Dallas ISD",
+      "address": "3939 Spring Valley Rd, Addison, TX 75001",
+      "lat": 32.9414754,
+      "lng": -96.8482723,
+      "greatSchoolsRating": 5,
+      "ratingSource": "https://www.greatschools.org/texas/addison/20480-George-Herbert-Walker-Bush-Elementary-School/"
+    },
+    {
+      "id": "ewell-d-walker-middle",
+      "name": "Ewell D. Walker Middle",
+      "level": "middle",
+      "district": "Dallas ISD",
+      "address": "12532 Nuestra Dr, Dallas, TX 75230",
+      "lat": 32.9196106,
+      "lng": -96.8097521,
+      "greatSchoolsRating": 6,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/11714-Ewell-D-Walker-Middle-School/"
+    },
+    {
+      "id": "wt-white-high",
+      "name": "W. T. White High",
+      "level": "high",
+      "district": "Dallas ISD",
+      "address": "4505 Ridgeside Dr, Dallas, TX 75244",
+      "lat": 32.9168546,
+      "lng": -96.831711,
+      "greatSchoolsRating": 4,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/1928-W-T-White-High-School/"
+    },
+    {
+      "id": "anne-frank-elementary",
+      "name": "Anne Frank Elementary",
+      "level": "elementary",
+      "district": "Dallas ISD",
+      "address": "5201 Celestial Rd, Dallas, TX 75254",
+      "lat": 32.9477675,
+      "lng": -96.818009,
+      "greatSchoolsRating": 7,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/1979-Anne-Frank-Elementary-School/"
+    },
+    {
+      "id": "benjamin-franklin-middle",
+      "name": "Benjamin Franklin Middle",
+      "level": "middle",
+      "district": "Dallas ISD",
+      "address": "6920 Meadow Rd, Dallas, TX 75230",
+      "lat": 32.8852049,
+      "lng": -96.7847248,
+      "greatSchoolsRating": 5,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/1944-Benjamin-Franklin-Middle-School/"
+    },
+    {
+      "id": "hillcrest-high",
+      "name": "Hillcrest High",
+      "level": "high",
+      "district": "Dallas ISD",
+      "address": "9924 Hillcrest Rd, Dallas, TX 75230",
+      "lat": 32.8832326,
+      "lng": -96.7847113,
+      "greatSchoolsRating": 4,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/1833-Hillcrest-High-School/"
+    },
+    {
+      "id": "ll-hotchkiss-elementary",
+      "name": "L. L. Hotchkiss Elementary",
+      "level": "elementary",
+      "district": "Dallas ISD",
+      "address": "6929 Town North Dr, Dallas, TX 75231",
+      "lat": 32.8584236,
+      "lng": -96.7407,
+      "greatSchoolsRating": 6,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/1838-L-L-Hotchkiss-Elementary-School/"
+    },
+    {
+      "id": "sam-tasby-middle",
+      "name": "Sam Tasby Middle",
+      "level": "middle",
+      "district": "Dallas ISD",
+      "address": "7001 Fair Oaks Ave, Dallas, TX 75231",
+      "lat": 32.872199,
+      "lng": -96.7601523,
+      "greatSchoolsRating": 5,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/11717-Sam-Tasby-Middle-School/"
+    },
+    {
+      "id": "emmett-j-conrad-high",
+      "name": "Emmett J. Conrad High",
+      "level": "high",
+      "district": "Dallas ISD",
+      "address": "7502 Fair Oaks Ave, Dallas, TX 75231",
+      "lat": 32.8763542,
+      "lng": -96.7519272,
+      "greatSchoolsRating": 4,
+      "ratingSource": "https://www.greatschools.org/texas/dallas/10267-Emmett-J-Conrad-High-School/"
     }
   ]
 }
