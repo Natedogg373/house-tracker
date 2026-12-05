@@ -104,12 +104,10 @@
               <option value="">All houses</option>
             </select>
           </label>
-          <label class="field">
-            Work location
-            <select id="filter-location">
-              <option value="">All locations</option>
-            </select>
-          </label>
+          <div class="commute-location-filter" role="group" aria-labelledby="filter-location-label">
+            <div id="filter-location-label" class="commute-location-filter-label">Work location</div>
+            <div id="filter-location" class="commute-location-chips" aria-label="Work locations"></div>
+          </div>
         </div>
       </section>
 
