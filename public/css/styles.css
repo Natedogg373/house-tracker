@@ -3138,6 +3138,8 @@ textarea.survey-input {
 .commute-page input[type="text"],
 .commute-page input[type="number"],
 .commute-page input[type="time"],
+.commute-page input[type="date"],
+.commute-page input[type="datetime-local"],
 .commute-page select {
   width: 100%;
   max-width: 100%;
@@ -3146,13 +3148,59 @@ textarea.survey-input {
 }
 
 .commute-page input[type="number"],
-.commute-page input[type="time"] {
+.commute-page input[type="time"],
+.commute-page input[type="date"],
+.commute-page input[type="datetime-local"] {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.9rem 1rem;
   font: 1rem var(--font);
   background: #fff;
   color: var(--ink);
+}
+
+/*
+ * iOS Safari gives native date/time controls a large intrinsic width that ignores
+ * width/min-width on the input. Reset appearance so they shrink to the card, keep
+ * a clipping wrapper as a backstop, and leave tap-to-open native pickers intact.
+ */
+.commute-time-wrap {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.commute-page input[type="time"],
+.commute-page input[type="date"],
+.commute-page input[type="datetime-local"] {
+  display: block;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.commute-page input[type="time"]::-webkit-date-and-time-value,
+.commute-page input[type="date"]::-webkit-date-and-time-value,
+.commute-page input[type="datetime-local"]::-webkit-date-and-time-value {
+  text-align: left;
+  min-width: 0;
+}
+
+.commute-page input[type="time"]::-webkit-datetime-edit,
+.commute-page input[type="date"]::-webkit-datetime-edit,
+.commute-page input[type="datetime-local"]::-webkit-datetime-edit {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+
+.commute-page label.field:has(input[type="time"]),
+.commute-page label.field:has(input[type="date"]),
+.commute-page label.field:has(input[type="datetime-local"]) {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .commute-section-head {

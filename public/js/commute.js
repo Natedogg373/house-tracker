@@ -156,11 +156,15 @@ function renderWindows() {
           <h3 class="commute-window-title">${escapeHtml(win.label || win.id || `Window ${index + 1}`)}</h3>
           <label class="field">
             Start
-            <input type="time" data-field="start" value="${escapeHtml(win.start || "")}" />
+            <span class="commute-time-wrap">
+              <input type="time" data-field="start" value="${escapeHtml(win.start || "")}" />
+            </span>
           </label>
           <label class="field">
             End
-            <input type="time" data-field="end" value="${escapeHtml(win.end || "")}" />
+            <span class="commute-time-wrap">
+              <input type="time" data-field="end" value="${escapeHtml(win.end || "")}" />
+            </span>
           </label>
           <label class="field">
             Direction
