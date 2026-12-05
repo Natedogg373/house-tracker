@@ -68,6 +68,7 @@ const {
   updateLocation: updateCommuteLocation,
   deleteLocation: deleteCommuteLocation,
   listSamples: listCommuteSamples,
+  normalizeLocationIds,
   samplesToCsv,
   computeStats: computeCommuteStats,
   houseCommuteSummary,
@@ -76,6 +77,23 @@ const {
   startCommuteScheduler,
   openCommuteDb,
 } = require("./lib/commute");
+
+function commuteQueryFilters(query = {}) {
+  const locationRaw = query.location ?? query.locations ?? "";
+  const locationParts = Array.isArray(locationRaw)
+    ? locationRaw.flatMap((part) => String(part).split(","))
+    : String(locationRaw).split(",");
+  const locations = normalizeLocationIds({ locations: locationParts });
+  return {
+    house: typeof query.house === "string" ? query.house.trim() : "",
+    locations,
+    location: locations.length === 1 ? locations[0] : locations.length ? locations.join(",") : "",
+    direction: typeof query.direction === "string" ? query.direction.trim() : "",
+    from: typeof query.from === "string" ? query.from.trim() : "",
+    to: typeof query.to === "string" ? query.to.trim() : "",
+    slot: typeof query.slot === "string" ? query.slot.trim() : "",
+  };
+}
 
 const app = express();
 
@@ -687,12 +705,7 @@ app.delete("/api/commute/locations/:id", (req, res) => {
 app.get("/api/commute/samples", (req, res) => {
   try {
     const filters = {
-      house: typeof req.query.house === "string" ? req.query.house.trim() : "",
-      location: typeof req.query.location === "string" ? req.query.location.trim() : "",
-      direction: typeof req.query.direction === "string" ? req.query.direction.trim() : "",
-      from: typeof req.query.from === "string" ? req.query.from.trim() : "",
-      to: typeof req.query.to === "string" ? req.query.to.trim() : "",
-      slot: typeof req.query.slot === "string" ? req.query.slot.trim() : "",
+      ...commuteQueryFilters(req.query),
       offset: req.query.offset,
       limit: req.query.limit != null ? req.query.limit : 100,
     };
@@ -713,13 +726,7 @@ app.get("/api/commute/samples", (req, res) => {
 
 app.get("/api/commute/stats", (req, res) => {
   try {
-    const filters = {
-      house: typeof req.query.house === "string" ? req.query.house.trim() : "",
-      location: typeof req.query.location === "string" ? req.query.location.trim() : "",
-      direction: typeof req.query.direction === "string" ? req.query.direction.trim() : "",
-      from: typeof req.query.from === "string" ? req.query.from.trim() : "",
-      to: typeof req.query.to === "string" ? req.query.to.trim() : "",
-    };
+    const filters = commuteQueryFilters(req.query);
     return res.json(computeCommuteStats(filters));
   } catch (err) {
     return commuteError(res, err, "Failed to load commute stats.");

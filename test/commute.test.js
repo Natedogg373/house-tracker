@@ -123,9 +123,68 @@ describe("commute db + dedupe", () => {
     const stats = computeStats({ house: "demo-house" });
     assert.ok(stats.bySlot.length >= 1);
     assert.ok(stats.comparison.some((row) => row.houseSlug === "demo-house"));
-    const afternoon = stats.overall.find((row) => row.group === "afternoon");
+    const afternoon = stats.overall.find((row) => row.group === "afternoon" && !row.locationId);
     assert.equal(afternoon.count, 1);
     assert.equal(afternoon.median, 15);
+  });
+
+  it("filters by multiple work locations and groups chart stats when comparing", () => {
+    const base = {
+      houseSlug: "multi-house",
+      houseAddress: "9 Multi St",
+      direction: "to_work",
+      sampledAt: "2026-02-02T13:00:00.000Z",
+      localDate: "2026-02-02",
+      slot: "07:00",
+      weekday: 1,
+      provider: "test",
+    };
+    insertSample({
+      ...base,
+      locationId: "work-a",
+      locationLabel: "HQ",
+      locationAddress: "1 HQ",
+      durationSeconds: 600,
+    });
+    insertSample({
+      ...base,
+      locationId: "work-b",
+      locationLabel: "Lab",
+      locationAddress: "2 Lab",
+      durationSeconds: 1200,
+      sampledAt: "2026-02-02T13:05:00.000Z",
+    });
+    insertSample({
+      ...base,
+      locationId: "work-c",
+      locationLabel: "Depot",
+      locationAddress: "3 Depot",
+      durationSeconds: 1800,
+      sampledAt: "2026-02-02T13:10:00.000Z",
+    });
+
+    const onlyA = listSamples({ house: "multi-house", locations: ["work-a"] });
+    assert.equal(onlyA.samples.length, 1);
+    assert.equal(onlyA.samples[0].locationId, "work-a");
+
+    const aAndB = listSamples({ house: "multi-house", location: "work-a,work-b" });
+    assert.equal(aAndB.samples.length, 2);
+
+    const singleStats = computeStats({ house: "multi-house", locations: ["work-a"] });
+    assert.equal(singleStats.groupByLocation, false);
+    assert.equal(singleStats.bySlot.length, 1);
+    assert.equal(singleStats.bySlot[0].median, 10);
+
+    const multiStats = computeStats({ house: "multi-house", locations: ["work-a", "work-b"] });
+    assert.equal(multiStats.groupByLocation, true);
+    assert.equal(multiStats.bySlot.length, 2);
+    assert.ok(multiStats.bySlot.every((row) => row.locationId));
+    assert.ok(multiStats.distribution.some((row) => row.locationLabel === "HQ"));
+    assert.ok(multiStats.distribution.some((row) => row.locationLabel === "Lab"));
+
+    const allStats = computeStats({ house: "multi-house" });
+    assert.equal(allStats.groupByLocation, true);
+    assert.equal(allStats.bySlot.length, 3);
   });
 
   it("exports a commute section without breaking the houses export shape", () => {
@@ -169,6 +228,8 @@ describe("commute API", () => {
     assert.equal(page.status, 200);
     assert.match(html, /Work locations/);
     assert.match(html, /href="\/commute"/);
+    assert.match(html, /filter-location/);
+    assert.match(html, /commute-location-chips/);
 
     const settings = await fetch(`http://127.0.0.1:${port}/api/commute/settings`);
     const settingsData = await settings.json();
@@ -214,5 +275,56 @@ describe("commute API", () => {
       body: "{}",
     });
     assert.equal(second.status, 429);
+  });
+
+  it("accepts multi-location filters on stats and samples", async () => {
+    const { insertSample, resetCommuteDb } = require("../lib/commute");
+    resetCommuteDb(path.join(os.tmpdir(), `commute-api-multi-${process.pid}.db`));
+    insertSample({
+      houseSlug: "api-house",
+      houseAddress: "1 Api St",
+      locationId: "loc-1",
+      locationLabel: "One",
+      locationAddress: "A",
+      direction: "to_work",
+      sampledAt: "2026-03-01T13:00:00.000Z",
+      localDate: "2026-03-01",
+      slot: "07:00",
+      weekday: 1,
+      durationSeconds: 600,
+      provider: "test",
+    });
+    insertSample({
+      houseSlug: "api-house",
+      houseAddress: "1 Api St",
+      locationId: "loc-2",
+      locationLabel: "Two",
+      locationAddress: "B",
+      direction: "to_work",
+      sampledAt: "2026-03-01T13:05:00.000Z",
+      localDate: "2026-03-01",
+      slot: "07:00",
+      weekday: 1,
+      durationSeconds: 900,
+      provider: "test",
+    });
+
+    const statsRes = await fetch(
+      `http://127.0.0.1:${port}/api/commute/stats?house=api-house&location=loc-1,loc-2`
+    );
+    const stats = await statsRes.json();
+    assert.equal(statsRes.status, 200);
+    assert.equal(stats.groupByLocation, true);
+    assert.equal(stats.sampleCount, 2);
+    assert.ok(stats.bySlot.some((row) => row.locationId === "loc-1"));
+    assert.ok(stats.bySlot.some((row) => row.locationId === "loc-2"));
+
+    const samplesRes = await fetch(
+      `http://127.0.0.1:${port}/api/commute/samples?house=api-house&location=loc-1&limit=10`
+    );
+    const samples = await samplesRes.json();
+    assert.equal(samplesRes.status, 200);
+    assert.equal(samples.total, 1);
+    assert.equal(samples.samples[0].locationId, "loc-1");
   });
 });

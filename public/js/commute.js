@@ -2,6 +2,15 @@ import { escapeHtml, fetchHouses, isActiveHouse, show } from "./common.js";
 
 const PAGE_SIZE = 25;
 
+const SERIES_COLORS = [
+  { stroke: "#2c4a3e", fill: "rgba(44, 74, 62, 0.2)" },
+  { stroke: "#9a3412", fill: "rgba(154, 52, 18, 0.18)" },
+  { stroke: "#1d4ed8", fill: "rgba(29, 78, 216, 0.16)" },
+  { stroke: "#9a6700", fill: "rgba(154, 103, 0, 0.18)" },
+  { stroke: "#5c4d3d", fill: "rgba(92, 77, 61, 0.18)" },
+  { stroke: "#166534", fill: "rgba(22, 101, 52, 0.18)" },
+];
+
 const els = {
   providerNotice: document.querySelector("#commute-provider-notice"),
   demoBanner: document.querySelector("#commute-demo-banner"),
@@ -40,6 +49,8 @@ const state = {
   samplesOffset: 0,
   compareSort: { key: "house", dir: 1 },
   draftLocations: [],
+  /** null = All locations; otherwise a Set of selected location ids */
+  selectedLocationIds: null,
 };
 
 function fmtMinutes(value) {
@@ -189,39 +200,83 @@ function fillSettingsForm() {
   renderWindows();
 }
 
+function isAllLocationsSelected() {
+  return state.selectedLocationIds == null;
+}
+
+function selectedLocationIdList() {
+  if (state.selectedLocationIds == null) return [];
+  return [...state.selectedLocationIds];
+}
+
+function pruneSelectedLocations() {
+  if (state.selectedLocationIds == null) return;
+  const valid = new Set(state.locations.map((l) => l.id));
+  const next = [...state.selectedLocationIds].filter((id) => valid.has(id));
+  if (!next.length || next.length === state.locations.length) {
+    state.selectedLocationIds = null;
+  } else {
+    state.selectedLocationIds = new Set(next);
+  }
+}
+
 function fillFilters() {
   const houseValue = els.filterHouse.value;
-  const locationValue = els.filterLocation.value;
   const activeHouses = state.houses.filter((h) => isActiveHouse(h, state.interest));
   els.filterHouse.innerHTML =
     `<option value="">All houses</option>` +
     activeHouses
       .map((h) => `<option value="${escapeHtml(h.slug)}">${escapeHtml(h.address || h.slug)}</option>`)
       .join("");
-  els.filterLocation.innerHTML =
-    `<option value="">All locations</option>` +
-    state.locations
-      .map((l) => `<option value="${escapeHtml(l.id)}">${escapeHtml(l.label || l.address)}</option>`)
-      .join("");
   if ([...els.filterHouse.options].some((o) => o.value === houseValue)) els.filterHouse.value = houseValue;
-  if ([...els.filterLocation.options].some((o) => o.value === locationValue)) {
-    els.filterLocation.value = locationValue;
+
+  pruneSelectedLocations();
+  const allSelected = isAllLocationsSelected();
+  const selected = state.selectedLocationIds;
+  const chips = [
+    `<label class="choice-chip">
+      <input type="checkbox" data-location-all value="all" ${allSelected ? "checked" : ""} />
+      <span>All</span>
+    </label>`,
+  ];
+  for (const loc of state.locations) {
+    const checked = allSelected || (selected && selected.has(loc.id));
+    chips.push(`
+      <label class="choice-chip">
+        <input type="checkbox" data-location-id="${escapeHtml(loc.id)}" ${checked ? "checked" : ""} />
+        <span>${escapeHtml(loc.label || loc.address || loc.id)}</span>
+      </label>`);
   }
+  els.filterLocation.innerHTML = chips.join("");
 }
 
 function filterQuery() {
   const params = new URLSearchParams();
   if (els.filterHouse.value) params.set("house", els.filterHouse.value);
-  if (els.filterLocation.value) params.set("location", els.filterLocation.value);
+  const ids = selectedLocationIdList();
+  if (ids.length) params.set("location", ids.join(","));
   return params;
 }
 
-function renderSlotChart(distribution) {
+function seriesColor(index) {
+  return SERIES_COLORS[index % SERIES_COLORS.length];
+}
+
+function renderSlotChart(distribution, { groupByLocation = false } = {}) {
   const rows = (distribution || []).filter((d) => d.count > 0);
   if (!rows.length) {
     els.slotChart.innerHTML = `<p class="muted">No samples yet for this filter.</p>`;
     els.slotHistogram.innerHTML = "";
     return;
+  }
+
+  const slots = [...new Set(rows.map((r) => r.slot))];
+  const locations = groupByLocation
+    ? [...new Set(rows.map((r) => r.locationId).filter(Boolean))]
+    : [null];
+  const locationLabels = new Map();
+  for (const row of rows) {
+    if (row.locationId) locationLabels.set(row.locationId, row.locationLabel || row.locationId);
   }
 
   const width = 720;
@@ -230,25 +285,47 @@ function renderSlotChart(distribution) {
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const maxY = Math.max(5, ...rows.map((r) => r.max || 0)) * 1.1;
-  const slotW = innerW / rows.length;
+  const slotW = innerW / Math.max(1, slots.length);
+  const seriesCount = Math.max(1, locations.length);
+  const clusterHalf = Math.min(22, slotW * 0.36);
+  const bandHalf = seriesCount > 1 ? clusterHalf / seriesCount : Math.min(18, slotW * 0.28);
 
   const yScale = (mins) => pad.top + innerH - (mins / maxY) * innerH;
-  const xCenter = (i) => pad.left + slotW * i + slotW / 2;
+  const xCenter = (slotIndex, seriesIndex) => {
+    const base = pad.left + slotW * slotIndex + slotW / 2;
+    if (seriesCount <= 1) return base;
+    const offset = (seriesIndex - (seriesCount - 1) / 2) * (bandHalf * 2 + 2);
+    return base + offset;
+  };
 
-  const bands = rows
-    .map((row, i) => {
-      const x = xCenter(i);
-      const yMin = yScale(row.max);
-      const yMax = yScale(row.min);
-      const yMed = yScale(row.median);
-      const half = Math.min(18, slotW * 0.28);
-      return `
-        <g class="commute-band">
-          <line x1="${x}" x2="${x}" y1="${yMin}" y2="${yMax}" class="commute-whisker" />
-          <rect x="${x - half}" y="${yMin}" width="${half * 2}" height="${Math.max(2, yMax - yMin)}" class="commute-band-fill" rx="4" />
-          <line x1="${x - half}" x2="${x + half}" y1="${yMed}" y2="${yMed}" class="commute-median" />
-          <text x="${x}" y="${height - 14}" text-anchor="middle" class="commute-axis-label">${escapeHtml(row.slot)}</text>
-        </g>`;
+  const bands = slots
+    .map((slot, slotIndex) => {
+      return locations
+        .map((locationId, seriesIndex) => {
+          const row = rows.find(
+            (r) => r.slot === slot && (locationId == null || r.locationId === locationId)
+          );
+          if (!row) return "";
+          const x = xCenter(slotIndex, seriesIndex);
+          const yMin = yScale(row.max);
+          const yMax = yScale(row.min);
+          const yMed = yScale(row.median);
+          const color = seriesColor(seriesIndex);
+          return `
+            <g class="commute-band" data-location="${escapeHtml(locationId || "")}">
+              <line x1="${x}" x2="${x}" y1="${yMin}" y2="${yMax}" class="commute-whisker" style="stroke:${color.stroke}" />
+              <rect x="${x - bandHalf}" y="${yMin}" width="${bandHalf * 2}" height="${Math.max(2, yMax - yMin)}" class="commute-band-fill" rx="4" style="fill:${color.fill}" />
+              <line x1="${x - bandHalf}" x2="${x + bandHalf}" y1="${yMed}" y2="${yMed}" class="commute-median" style="stroke:${color.stroke}" />
+            </g>`;
+        })
+        .join("");
+    })
+    .join("");
+
+  const slotLabels = slots
+    .map((slot, i) => {
+      const x = pad.left + slotW * i + slotW / 2;
+      return `<text x="${x}" y="${height - 14}" text-anchor="middle" class="commute-axis-label">${escapeHtml(slot)}</text>`;
     })
     .join("");
 
@@ -260,14 +337,30 @@ function renderSlotChart(distribution) {
       <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" class="commute-axis-label">${v.toFixed(0)}</text>`;
   });
 
+  const legend =
+    groupByLocation && locations.length
+      ? `<ul class="commute-legend" aria-label="Work locations">
+          ${locations
+            .map((id, i) => {
+              const color = seriesColor(i);
+              return `<li><span class="commute-legend-swatch" style="background:${color.stroke}"></span>${escapeHtml(
+                locationLabels.get(id) || id
+              )}</li>`;
+            })
+            .join("")}
+        </ul>`
+      : "";
+
   els.slotChart.innerHTML = `
     <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Min, max, and median commute minutes by time slot">
       ${ticks.join("")}
       ${bands}
+      ${slotLabels}
       <text x="12" y="14" class="commute-axis-label">min</text>
-    </svg>`;
+    </svg>
+    ${legend}`;
 
-  // Histogram of all minute values
+  // Histogram of all minute values (still overall for the filtered set)
   const allValues = rows.flatMap((r) => r.values || []);
   if (!allValues.length) {
     els.slotHistogram.innerHTML = "";
@@ -311,11 +404,17 @@ function renderSlotChart(distribution) {
 }
 
 function renderStatsTable(stats) {
+  const groupByLocation = Boolean(stats?.groupByLocation);
   const rows = [];
   for (const row of stats?.bySlot || []) {
     rows.push(`
       <tr>
         <td>${escapeHtml(row.slot)}</td>
+        ${
+          groupByLocation
+            ? `<td class="commute-loc-col">${escapeHtml(row.locationLabel || row.locationId || "—")}</td>`
+            : ""
+        }
         <td>${escapeHtml(directionLabel(row.direction))}</td>
         <td>${row.count}</td>
         <td>${fmtMinutes(row.median)}</td>
@@ -327,9 +426,16 @@ function renderStatsTable(stats) {
   }
   for (const row of stats?.overall || []) {
     if (row.group === "all") continue;
+    if (groupByLocation && !row.locationId) continue;
+    if (!groupByLocation && row.locationId) continue;
+    const label = row.locationId
+      ? `${row.group === "morning" ? "Morning" : "Afternoon"} · ${row.locationLabel || row.locationId}`
+      : row.group === "morning"
+        ? "Overall morning"
+        : "Overall afternoon";
     rows.push(`
       <tr class="commute-overall-row">
-        <td colspan="2"><strong>${escapeHtml(row.group === "morning" ? "Overall morning" : "Overall afternoon")}</strong></td>
+        <td colspan="${groupByLocation ? 3 : 2}"><strong>${escapeHtml(label)}</strong></td>
         <td>${row.count}</td>
         <td>${fmtMinutes(row.median)}</td>
         <td>${fmtMinutes(row.average)}</td>
@@ -338,9 +444,33 @@ function renderStatsTable(stats) {
         <td>${fmtMinutes(row.p90)}</td>
       </tr>`);
   }
+
+  const colCount = groupByLocation ? 9 : 8;
+  const head = document.querySelector("#stats-table thead tr");
+  if (head) {
+    head.innerHTML = groupByLocation
+      ? `<th scope="col">Slot</th>
+         <th scope="col">Work</th>
+         <th scope="col">Direction</th>
+         <th scope="col">n</th>
+         <th scope="col">Median</th>
+         <th scope="col">Avg</th>
+         <th scope="col">Min</th>
+         <th scope="col">Max</th>
+         <th scope="col">P90</th>`
+      : `<th scope="col">Slot</th>
+         <th scope="col">Direction</th>
+         <th scope="col">n</th>
+         <th scope="col">Median</th>
+         <th scope="col">Avg</th>
+         <th scope="col">Min</th>
+         <th scope="col">Max</th>
+         <th scope="col">P90</th>`;
+  }
+
   els.statsBody.innerHTML = rows.length
     ? rows.join("")
-    : `<tr><td colspan="8" class="muted">No stats yet.</td></tr>`;
+    : `<tr><td colspan="${colCount}" class="muted">No stats yet.</td></tr>`;
 }
 
 function sortedComparison(rows) {
@@ -419,7 +549,7 @@ async function loadResults() {
   const q = filterQuery();
   const stats = await api(`/api/commute/stats?${q.toString()}`);
   state.stats = stats;
-  renderSlotChart(stats.distribution);
+  renderSlotChart(stats.distribution, { groupByLocation: Boolean(stats.groupByLocation) });
   renderStatsTable(stats);
   renderComparison(stats);
 
@@ -513,6 +643,34 @@ async function runSampleNow() {
   }
 }
 
+function onLocationFilterChange(event) {
+  const input = event.target;
+  if (!(input instanceof HTMLInputElement) || input.type !== "checkbox") return;
+
+  if (input.dataset.locationAll != null) {
+    // All is sticky: unchecking it without picking specifics falls back to All.
+    state.selectedLocationIds = null;
+  } else if (input.dataset.locationId) {
+    const id = input.dataset.locationId;
+    if (isAllLocationsSelected()) {
+      // From All, choosing a location focuses that one (even if the chip looked checked).
+      state.selectedLocationIds = new Set([id]);
+    } else {
+      const next = new Set(selectedLocationIdList());
+      if (input.checked) next.add(id);
+      else next.delete(id);
+      if (!next.size || next.size === state.locations.length) state.selectedLocationIds = null;
+      else state.selectedLocationIds = next;
+    }
+  } else {
+    return;
+  }
+
+  fillFilters();
+  state.samplesOffset = 0;
+  loadResults().catch((err) => console.error(err));
+}
+
 function wireEvents() {
   els.locationAdd.addEventListener("click", () => {
     readLocationDraftsFromDom();
@@ -537,10 +695,7 @@ function wireEvents() {
     state.samplesOffset = 0;
     loadResults().catch((err) => console.error(err));
   });
-  els.filterLocation.addEventListener("change", () => {
-    state.samplesOffset = 0;
-    loadResults().catch((err) => console.error(err));
-  });
+  els.filterLocation.addEventListener("change", onLocationFilterChange);
 
   els.samplesPrev.addEventListener("click", () => {
     state.samplesOffset = Math.max(0, state.samplesOffset - PAGE_SIZE);

@@ -49,4 +49,19 @@ describe("commute stats", () => {
     assert.equal(morning.count, 2);
     assert.equal(morning.median, secondsToMinutes(660));
   });
+
+  it("groups by slot and location for multi-work comparison", () => {
+    const samples = [
+      { slot: "07:00", direction: "to_work", locationId: "hq", durationSeconds: 600 },
+      { slot: "07:00", direction: "to_work", locationId: "hq", durationSeconds: 720 },
+      { slot: "07:00", direction: "to_work", locationId: "lab", durationSeconds: 900 },
+    ];
+    const rows = groupStats(samples, ["slot", "locationId"]);
+    assert.equal(rows.length, 2);
+    const hq = rows.find((r) => r.locationId === "hq");
+    const lab = rows.find((r) => r.locationId === "lab");
+    assert.equal(hq.count, 2);
+    assert.equal(lab.count, 1);
+    assert.equal(lab.median, 15);
+  });
 });
