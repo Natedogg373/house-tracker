@@ -9874,7 +9874,7 @@
       ]
     }
   },
-  "exportedAt": "2026-12-05T17:15:40.870Z",
+  "exportedAt": "2026-12-06T17:13:10.436Z",
   "houses": [
     {
       "address": "11901 Woodbridge Dr, Dallas, TX 75243",
@@ -10351,7 +10351,11 @@
       "rentZestimate": null,
       "roofType": null,
       "salePrice": null,
-      "schoolIds": [],
+      "schoolIds": [
+        "anne-frank-elementary",
+        "benjamin-franklin-middle",
+        "hillcrest-high"
+      ],
       "sewer": "Public Sewer",
       "slug": "14007-highmark-sq-75254",
       "soldDate": null,
@@ -10359,7 +10363,7 @@
       "status": "For sale (listed 11/20/2026)",
       "stories": 1,
       "taxAssessedValue": 679860,
-      "updatedAt": "2026-12-03T14:38:09.182Z",
+      "updatedAt": "2026-12-05T23:17:26.099Z",
       "water": "Public",
       "yearBuilt": 1980,
       "yearRenovated": null,
@@ -10594,7 +10598,11 @@
       "rentZestimate": null,
       "roofType": "Composition",
       "salePrice": null,
-      "schoolIds": [],
+      "schoolIds": [
+        "anne-frank-elementary",
+        "benjamin-franklin-middle",
+        "hillcrest-high"
+      ],
       "sewer": "Public Sewer",
       "slug": "14784-lochinvar-ct-75254",
       "soldDate": null,
@@ -10602,7 +10610,7 @@
       "status": "For sale (price cut 11/11/2026)",
       "stories": 1,
       "taxAssessedValue": 703280,
-      "updatedAt": "2026-12-03T14:38:08.745Z",
+      "updatedAt": "2026-12-05T23:17:26.102Z",
       "water": "Public",
       "yearBuilt": 1983,
       "yearRenovated": null,
@@ -10837,7 +10845,11 @@
       "rentZestimate": 4291,
       "roofType": "Composition",
       "salePrice": null,
-      "schoolIds": [],
+      "schoolIds": [
+        "bush-elementary",
+        "ewell-d-walker-middle",
+        "wt-white-high"
+      ],
       "sewer": "Public Sewer",
       "slug": "3903-rive-ln-75001",
       "soldDate": null,
@@ -10845,12 +10857,259 @@
       "status": "For sale (price cut 11/13/2026)",
       "stories": 2,
       "taxAssessedValue": 631420,
-      "updatedAt": "2026-12-03T14:38:09.639Z",
+      "updatedAt": "2026-12-05T23:17:26.095Z",
       "water": "Public",
       "yearBuilt": 1992,
       "yearRenovated": null,
       "zestimate": 624300,
       "zillowUrl": "https://www.zillow.com/homedetails/3903-Rive-Ln-Addison-TX-75001/26937136_zpid/"
+    },
+    {
+      "address": "6007 Highplace Cir, Dallas, TX 75254",
+      "appliancesIncluded": "Dishwasher, Electric Cooktop, Electric Oven, Disposal, Gas Water Heater, Microwave, Vented Exhaust Fan",
+      "baths": 2,
+      "beds": 3,
+      "constructionMaterials": "Brick, Frame",
+      "cooling": "Central Air, Ceiling Fan(s), Electric",
+      "createdAt": "2026-12-05T23:05:51.838Z",
+      "daysOnMarket": 17,
+      "fencing": "Back Yard, Full, High Fence, Wood",
+      "fireplaceCount": 1,
+      "flooring": "Ceramic Tile, Luxury Vinyl Plank",
+      "foundationType": "Slab",
+      "garageSpaces": 2,
+      "hasPool": false,
+      "heating": "Central, Fireplace(s), Natural Gas",
+      "hoaMonthly": 90,
+      "lastUpdated": "2026-12-05",
+      "lat": null,
+      "laundryLocation": "Laundry in Utility Room",
+      "listPrice": 599900,
+      "lng": null,
+      "lotAcres": 0.246,
+      "lotSizeSqft": 10715,
+      "parkingFeatures": "Alley Access, Covered, Door-Multi, Driveway, Electric Gate, Enclosed, Garage, Garage Door Opener, Gated, Inside Entrance, Kitchen Level, Lighted, On Site, Private, Garage Faces Rear, Secured",
+      "patioPorch": "Rear Porch, Deck, Front Porch, Patio, Covered",
+      "photoUrl": "https://photos.zillowstatic.com/fp/a76f6a73d8ba90b1eb03b3fc0b5c27aa-cc_ft_1536.jpg",
+      "poolType": "none",
+      "priceHistory": [
+        {
+          "price": null,
+          "week": "2026-01-05"
+        },
+        {
+          "price": null,
+          "week": "2026-01-12"
+        },
+        {
+          "price": null,
+          "week": "2026-01-19"
+        },
+        {
+          "price": null,
+          "week": "2026-01-26"
+        },
+        {
+          "price": null,
+          "week": "2026-02-02"
+        },
+        {
+          "price": null,
+          "week": "2026-02-09"
+        },
+        {
+          "price": null,
+          "week": "2026-02-16"
+        },
+        {
+          "price": null,
+          "week": "2026-02-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-02"
+        },
+        {
+          "price": null,
+          "week": "2026-03-09"
+        },
+        {
+          "price": null,
+          "week": "2026-03-16"
+        },
+        {
+          "price": null,
+          "week": "2026-03-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-30"
+        },
+        {
+          "price": null,
+          "week": "2026-04-06"
+        },
+        {
+          "price": null,
+          "week": "2026-04-13"
+        },
+        {
+          "price": null,
+          "week": "2026-04-20"
+        },
+        {
+          "price": null,
+          "week": "2026-04-27"
+        },
+        {
+          "price": null,
+          "week": "2026-05-04"
+        },
+        {
+          "price": null,
+          "week": "2026-05-11"
+        },
+        {
+          "price": null,
+          "week": "2026-05-18"
+        },
+        {
+          "price": null,
+          "week": "2026-05-25"
+        },
+        {
+          "price": null,
+          "week": "2026-06-01"
+        },
+        {
+          "price": null,
+          "week": "2026-06-08"
+        },
+        {
+          "price": null,
+          "week": "2026-06-15"
+        },
+        {
+          "price": null,
+          "week": "2026-06-22"
+        },
+        {
+          "price": null,
+          "week": "2026-06-29"
+        },
+        {
+          "price": null,
+          "week": "2026-07-06"
+        },
+        {
+          "price": null,
+          "week": "2026-07-13"
+        },
+        {
+          "price": null,
+          "week": "2026-07-20"
+        },
+        {
+          "price": null,
+          "week": "2026-07-27"
+        },
+        {
+          "price": null,
+          "week": "2026-08-03"
+        },
+        {
+          "price": null,
+          "week": "2026-08-10"
+        },
+        {
+          "price": null,
+          "week": "2026-08-17"
+        },
+        {
+          "price": null,
+          "week": "2026-08-24"
+        },
+        {
+          "price": null,
+          "week": "2026-08-31"
+        },
+        {
+          "price": null,
+          "week": "2026-09-07"
+        },
+        {
+          "price": null,
+          "week": "2026-09-14"
+        },
+        {
+          "price": null,
+          "week": "2026-09-21"
+        },
+        {
+          "price": null,
+          "week": "2026-09-28"
+        },
+        {
+          "price": null,
+          "week": "2026-10-05"
+        },
+        {
+          "price": null,
+          "week": "2026-10-12"
+        },
+        {
+          "price": null,
+          "week": "2026-10-19"
+        },
+        {
+          "price": null,
+          "week": "2026-10-26"
+        },
+        {
+          "price": null,
+          "week": "2026-11-02"
+        },
+        {
+          "price": null,
+          "week": "2026-11-09"
+        },
+        {
+          "price": 599900,
+          "week": "2026-11-16"
+        },
+        {
+          "price": 599900,
+          "week": "2026-11-23"
+        },
+        {
+          "price": 599900,
+          "week": "2026-11-30"
+        }
+      ],
+      "pricePerSqft": 273,
+      "primaryOnMain": true,
+      "propertyTaxAnnual": 11613,
+      "rentZestimate": 3327,
+      "roofType": "Composition, Shingle",
+      "salePrice": null,
+      "schoolIds": [
+        "anne-frank-elementary",
+        "benjamin-franklin-middle",
+        "hillcrest-high"
+      ],
+      "sewer": "Public Sewer",
+      "slug": "6007-highplace-cir-75254",
+      "soldDate": null,
+      "sqft": 2197,
+      "status": "For sale (listed 11/18/2026)",
+      "stories": 1,
+      "taxAssessedValue": 521520,
+      "updatedAt": "2026-12-05T23:17:26.104Z",
+      "water": "Public",
+      "yearBuilt": 1983,
+      "yearRenovated": null,
+      "zestimate": 578400,
+      "zillowUrl": "https://www.zillow.com/homedetails/6007-Highplace-Cir-Dallas-TX-75254/26870546_zpid/"
     },
     {
       "address": "7130 Abrams Rd, Dallas, TX 75231",
@@ -11366,7 +11625,7 @@
       "lastUpdated": "2026-12-02",
       "lat": null,
       "laundryLocation": null,
-      "listPrice": 850000,
+      "listPrice": 799907,
       "lng": null,
       "lotAcres": 0.2,
       "lotSizeSqft": 8624,
@@ -11568,21 +11827,25 @@
           "week": "2026-11-30"
         }
       ],
-      "pricePerSqft": 310,
+      "pricePerSqft": 292,
       "primaryOnMain": null,
       "propertyTaxAnnual": 15110,
       "rentZestimate": 3965,
       "roofType": null,
       "salePrice": null,
-      "schoolIds": [],
+      "schoolIds": [
+        "ll-hotchkiss-elementary",
+        "sam-tasby-middle",
+        "emmett-j-conrad-high"
+      ],
       "sewer": "Public Sewer",
       "slug": "7314-walling-ln-75231",
       "soldDate": null,
       "sqft": 2741,
-      "status": "For sale (price cut 9/23/2026)",
+      "status": "For sale (price cut 12/4/2026)",
       "stories": 2,
       "taxAssessedValue": 678560,
-      "updatedAt": "2026-12-03T14:38:10.408Z",
+      "updatedAt": "2026-12-06T14:54:32.157Z",
       "water": "Public",
       "yearBuilt": 1981,
       "yearRenovated": null,
@@ -12558,7 +12821,11 @@
       "rentZestimate": null,
       "roofType": null,
       "salePrice": null,
-      "schoolIds": [],
+      "schoolIds": [
+        "moss-haven-elementary",
+        "forest-meadow-middle",
+        "lake-highlands-high"
+      ],
       "sewer": null,
       "slug": "8518-richardson-branch-trl-75243",
       "soldDate": null,
@@ -12566,7 +12833,7 @@
       "status": "For sale (listed 11/27/2026)",
       "stories": 1,
       "taxAssessedValue": null,
-      "updatedAt": "2026-12-03T14:38:08.390Z",
+      "updatedAt": "2026-12-05T23:17:26.109Z",
       "water": null,
       "yearBuilt": 1981,
       "yearRenovated": null,
@@ -13560,6 +13827,253 @@
       "yearRenovated": null,
       "zestimate": 607900,
       "zillowUrl": "https://www.zillow.com/homedetails/9028-Clearhurst-Dr-Dallas-TX-75238/26912736_zpid/"
+    },
+    {
+      "address": "9101 Summer Glen Ln, Dallas, TX 75243",
+      "appliancesIncluded": "Dishwasher, Disposal, Refrigerator",
+      "baths": 2,
+      "beds": 3,
+      "constructionMaterials": "Brick",
+      "cooling": "Central Air, Ceiling Fan(s), Electric",
+      "createdAt": "2026-12-05T23:00:19.274Z",
+      "daysOnMarket": 2,
+      "fencing": "Wood",
+      "fireplaceCount": 1,
+      "flooring": "Carpet, Engineered Hardwood, Painted/Stained, Stone",
+      "foundationType": "Slab",
+      "garageSpaces": 0,
+      "hasPool": true,
+      "heating": null,
+      "hoaMonthly": 0,
+      "lastUpdated": "2026-12-05",
+      "lat": 32.89553,
+      "laundryLocation": "Laundry in Utility Room, In Hall",
+      "listPrice": 739000,
+      "lng": -96.74753,
+      "lotAcres": 0.183,
+      "lotSizeSqft": 7971,
+      "parkingFeatures": "Converted Garage, Driveway, No Garage",
+      "patioPorch": "Covered",
+      "photoUrl": "https://photos.zillowstatic.com/fp/38f05754af9c481c2a344b47bef5b2ea-cc_ft_1536.jpg",
+      "poolType": "private",
+      "priceHistory": [
+        {
+          "price": null,
+          "week": "2026-01-05"
+        },
+        {
+          "price": null,
+          "week": "2026-01-12"
+        },
+        {
+          "price": null,
+          "week": "2026-01-19"
+        },
+        {
+          "price": null,
+          "week": "2026-01-26"
+        },
+        {
+          "price": null,
+          "week": "2026-02-02"
+        },
+        {
+          "price": null,
+          "week": "2026-02-09"
+        },
+        {
+          "price": null,
+          "week": "2026-02-16"
+        },
+        {
+          "price": null,
+          "week": "2026-02-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-02"
+        },
+        {
+          "price": null,
+          "week": "2026-03-09"
+        },
+        {
+          "price": null,
+          "week": "2026-03-16"
+        },
+        {
+          "price": null,
+          "week": "2026-03-23"
+        },
+        {
+          "price": null,
+          "week": "2026-03-30"
+        },
+        {
+          "price": null,
+          "week": "2026-04-06"
+        },
+        {
+          "price": null,
+          "week": "2026-04-13"
+        },
+        {
+          "price": null,
+          "week": "2026-04-20"
+        },
+        {
+          "price": null,
+          "week": "2026-04-27"
+        },
+        {
+          "price": null,
+          "week": "2026-05-04"
+        },
+        {
+          "price": null,
+          "week": "2026-05-11"
+        },
+        {
+          "price": null,
+          "week": "2026-05-18"
+        },
+        {
+          "price": null,
+          "week": "2026-05-25"
+        },
+        {
+          "price": null,
+          "week": "2026-06-01"
+        },
+        {
+          "price": null,
+          "week": "2026-06-08"
+        },
+        {
+          "price": null,
+          "week": "2026-06-15"
+        },
+        {
+          "price": null,
+          "week": "2026-06-22"
+        },
+        {
+          "price": null,
+          "week": "2026-06-29"
+        },
+        {
+          "price": null,
+          "week": "2026-07-06"
+        },
+        {
+          "price": null,
+          "week": "2026-07-13"
+        },
+        {
+          "price": null,
+          "week": "2026-07-20"
+        },
+        {
+          "price": null,
+          "week": "2026-07-27"
+        },
+        {
+          "price": null,
+          "week": "2026-08-03"
+        },
+        {
+          "price": null,
+          "week": "2026-08-10"
+        },
+        {
+          "price": null,
+          "week": "2026-08-17"
+        },
+        {
+          "price": null,
+          "week": "2026-08-24"
+        },
+        {
+          "price": null,
+          "week": "2026-08-31"
+        },
+        {
+          "price": null,
+          "week": "2026-09-07"
+        },
+        {
+          "price": null,
+          "week": "2026-09-14"
+        },
+        {
+          "price": null,
+          "week": "2026-09-21"
+        },
+        {
+          "price": null,
+          "week": "2026-09-28"
+        },
+        {
+          "price": null,
+          "week": "2026-10-05"
+        },
+        {
+          "price": null,
+          "week": "2026-10-12"
+        },
+        {
+          "price": null,
+          "week": "2026-10-19"
+        },
+        {
+          "price": null,
+          "week": "2026-10-26"
+        },
+        {
+          "price": null,
+          "week": "2026-11-02"
+        },
+        {
+          "price": null,
+          "week": "2026-11-09"
+        },
+        {
+          "price": null,
+          "week": "2026-11-16"
+        },
+        {
+          "price": null,
+          "week": "2026-11-23"
+        },
+        {
+          "price": 739000,
+          "week": "2026-11-30"
+        }
+      ],
+      "pricePerSqft": 302,
+      "primaryOnMain": true,
+      "propertyTaxAnnual": 15357,
+      "rentZestimate": 5887,
+      "roofType": "Composition",
+      "salePrice": null,
+      "schoolIds": [
+        "moss-haven-elementary",
+        "forest-meadow-junior-high",
+        "lake-highlands-high"
+      ],
+      "sewer": "Public Sewer",
+      "slug": "9101-summer-glen-ln-75243",
+      "soldDate": null,
+      "sqft": 2448,
+      "status": "For sale (listed 12/3/2026)",
+      "stories": 1,
+      "taxAssessedValue": 656810,
+      "updatedAt": "2026-12-05T23:00:19.274Z",
+      "water": "Public",
+      "yearBuilt": 1976,
+      "yearRenovated": null,
+      "zestimate": 709400,
+      "zillowUrl": "https://www.zillow.com/homedetails/9101-Summer-Glen-Ln-Dallas-TX-75243/26868397_zpid/"
     },
     {
       "address": "9178 Glen Springs Dr, Dallas, TX 75243",
