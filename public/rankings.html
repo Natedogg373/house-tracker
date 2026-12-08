@@ -26,15 +26,13 @@
       <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
         <span class="nav-toggle-bars" aria-hidden="true"></span>
       </button>
-      <nav id="site-nav" class="nav" aria-label="Primary">
+            <nav id="site-nav" class="nav" aria-label="Primary">
         <a href="/">House Details</a>
         <a href="/map">Map</a>
         <a href="/rankings" aria-current="page">Rankings</a>
-        <a href="/survey">Survey</a>
-        <a href="/prerequisites">Prerequisites</a>
+        <a href="/setup">Setup</a>
         <a href="/commute">Commute</a>
-        <a href="/graveyard">Graveyard</a>
-        <a href="/add">Add house</a>
+        <a href="/manage">Manage houses</a>
         <a href="/about">About</a>
       </nav>
     </header>
@@ -49,7 +47,7 @@
           bot sync) so <code>git pull</code> keeps the ranking shared.
         </p>
         <p class="rankings-note">
-          Use <a href="/survey">Survey</a> to fill visit answers, or switch to Edit survey there to change the checklist.
+          Fill visit answers on <a href="/">House Details</a>, or edit the checklist under <a href="/setup?tab=survey">Setup</a>.
         </p>
         <p id="sample-banner" class="banner sample" hidden>
           Showing sample houses for demo. Real listings appear here once JSON files land in
@@ -61,7 +59,7 @@
       <section id="empty" class="panel empty hidden">
         <h2>No houses yet</h2>
         <p>Add a Zillow link or address, then come back here to rank the list.</p>
-        <p><a href="/add">Add a house</a></p>
+        <p><a href="/manage?tab=add">Add a house</a></p>
       </section>
 
       <ol id="rank-list" class="rank-list" aria-label="House ranking"></ol>

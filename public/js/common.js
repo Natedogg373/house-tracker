@@ -154,16 +154,46 @@ export function isActiveHouse(house, interest) {
   return !hiddenInterestSlugs(interest).has(house.slug);
 }
 
+/**
+ * Parse a leading street number for numeric address sorting.
+ * "14007 Foo St" → { number: 14007, rest: "Foo St" }; no leading digits → Infinity.
+ */
+export function streetNumberParts(address) {
+  const text = String(address || "").trim();
+  const match = text.match(/^(\d+)/);
+  if (!match) return { number: Number.POSITIVE_INFINITY, rest: text };
+  const number = Number(match[1]);
+  const rest = text.slice(match[0].length).replace(/^[\s,.-]+/, "").trim();
+  return {
+    number: Number.isFinite(number) ? number : Number.POSITIVE_INFINITY,
+    rest,
+  };
+}
+
+/** Compare houses by leading street number ascending, then street name. */
+export function compareHousesByStreetNumber(a, b) {
+  const pa = streetNumberParts(a?.address || a?.slug || "");
+  const pb = streetNumberParts(b?.address || b?.slug || "");
+  if (pa.number !== pb.number) return pa.number - pb.number;
+  const byRest = pa.rest.localeCompare(pb.rest, "en", { sensitivity: "base" });
+  if (byRest !== 0) return byRest;
+  return String(a?.slug || "").localeCompare(String(b?.slug || ""), "en", { sensitivity: "base" });
+}
+
+export function sortHousesByStreetNumber(houses) {
+  return [...(houses || [])].sort(compareHousesByStreetNumber);
+}
+
 /** Active houses for House Details dropdown; optionally keep one graveyard house as the selected entry. */
 export function housesForDetailsSelect(houses, interest, currentSlug = "") {
   const list = Array.isArray(houses) ? houses : [];
-  const active = list.filter((house) => isActiveHouse(house, interest));
+  const active = sortHousesByStreetNumber(list.filter((house) => isActiveHouse(house, interest)));
   const slug = String(currentSlug || "");
   if (!slug) return active;
   const current = list.find((house) => house.slug === slug);
   if (!current || isActiveHouse(current, interest)) return active;
   if (active.some((house) => house.slug === slug)) return active;
-  return [...active, current];
+  return sortHousesByStreetNumber([...active, current]);
 }
 
 export function houseLatLng(house) {

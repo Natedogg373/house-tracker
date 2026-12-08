@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Setup · House Tracker</title>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#00688f" />
+    <meta name="apple-mobile-web-app-title" content="Houses" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" />
+        <span>House Tracker</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+            <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href="/">House Details</a>
+        <a href="/map">Map</a>
+        <a href="/rankings">Rankings</a>
+        <a href="/setup" aria-current="page">Setup</a>
+        <a href="/commute">Commute</a>
+        <a href="/manage">Manage houses</a>
+        <a href="/about">About</a>
+      </nav>
+    </header>
+
+    <main id="setup-page" class="setup-page">
+      <section class="panel setup-intro">
+        <h1>Setup</h1>
+        <p class="lede" id="setup-lede">
+          Edit the visit survey checklist and the hard filters that color House Details metrics.
+        </p>
+        <div class="page-tabs" role="tablist" aria-label="Setup sections">
+          <button type="button" class="page-tab is-active" role="tab" data-tab="survey" aria-selected="true">
+            Survey builder
+          </button>
+          <button type="button" class="page-tab" role="tab" data-tab="prerequisites" aria-selected="false">
+            Prerequisites
+          </button>
+        </div>
+      </section>
+
+      <section id="setup-survey" class="setup-tab-panel" data-tab-panel="survey" role="tabpanel">
+        <section id="survey-edit">
+          <section class="panel survey-edit-toolbar">
+            <div class="survey-intro-actions">
+              <button type="button" id="add-section" class="button-link">Add section</button>
+              <button type="button" id="add-question" class="survey-add" aria-label="Add question">+</button>
+            </div>
+            <p id="edit-save-status" class="banner" hidden></p>
+          </section>
+
+          <section id="edit-empty" class="panel empty">
+            <h2>No questions yet</h2>
+            <p>Tap + to add a question, or Add section to start organizing the checklist.</p>
+          </section>
+
+          <ol id="edit-question-list" class="survey-section-list" aria-label="Survey sections" hidden></ol>
+        </section>
+      </section>
+
+      <section
+        id="setup-prerequisites"
+        class="setup-tab-panel"
+        data-tab-panel="prerequisites"
+        role="tabpanel"
+        hidden
+      >
+        <div id="prerequisites-page">
+          <section class="panel prereq-intro">
+            <h2>Prerequisites</h2>
+            <p class="lede">
+              Set hard filters that mirror Zillow search criteria. Enabled rows color House Details metrics
+              green, yellow, or red against each threshold.
+            </p>
+          </section>
+
+          <section class="panel prereq-settings">
+            <label class="field prereq-tolerance" for="tolerance-input">
+              Tolerance
+              <span class="prereq-tolerance-row">
+                <input
+                  id="tolerance-input"
+                  class="prereq-input"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  inputmode="decimal"
+                  aria-describedby="tolerance-hint"
+                />
+                <span class="prereq-unit" aria-hidden="true">%</span>
+              </span>
+            </label>
+            <p id="tolerance-hint" class="muted prereq-hint">
+              Yellow when a value is within ± this percent of the threshold. Default 10%.
+            </p>
+          </section>
+
+          <section class="panel prereq-list-panel">
+            <h2 class="prereq-list-title">Criteria</h2>
+            <ul id="prereq-list" class="prereq-list" aria-label="Prerequisite criteria"></ul>
+            <p id="prereq-skipped" class="muted prereq-skipped" hidden></p>
+          </section>
+
+          <section class="panel prereq-actions-panel">
+            <p id="prereq-status" class="prereq-status muted" role="status" aria-live="polite"></p>
+            <div class="actions prereq-actions">
+              <button type="button" id="prereq-save" class="button-link-solid">Save prerequisites</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/nav.js"></script>
+    <script type="module" src="/js/setup.js"></script>
+  </body>
+</html>

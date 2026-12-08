@@ -282,14 +282,18 @@ describe("prerequisites API", () => {
     }
   });
 
-  it("serves the Prerequisites page", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/prerequisites`);
+  it("redirects /prerequisites to Setup and serves criteria UI there", async () => {
+    const redirect = await fetch(`http://127.0.0.1:${port}/prerequisites`, { redirect: "manual" });
+    assert.equal(redirect.status, 302);
+    assert.equal(redirect.headers.get("location"), "/setup?tab=prerequisites");
+
+    const res = await fetch(`http://127.0.0.1:${port}/setup?tab=prerequisites`);
     const html = await res.text();
     assert.equal(res.status, 200);
     assert.match(html, /Prerequisites/);
     assert.match(html, /id="prereq-list"/);
     assert.match(html, /id="tolerance-input"/);
-    assert.match(html, /href="\/prerequisites"/);
+    assert.match(html, /href="\/setup"/);
   });
 
   it("GET /api/prerequisites returns defaults including new criteria", async () => {

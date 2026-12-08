@@ -1,4 +1,4 @@
-import { escapeHtml, fetchHouses, isActiveHouse, show } from "./common.js";
+import { escapeHtml, fetchHouses, isActiveHouse, show, sortHousesByStreetNumber } from "./common.js";
 
 const PAGE_SIZE = 25;
 
@@ -226,7 +226,9 @@ function pruneSelectedLocations() {
 
 function fillFilters() {
   const houseValue = els.filterHouse.value;
-  const activeHouses = state.houses.filter((h) => isActiveHouse(h, state.interest));
+  const activeHouses = sortHousesByStreetNumber(
+    state.houses.filter((h) => isActiveHouse(h, state.interest))
+  );
   els.filterHouse.innerHTML =
     `<option value="">All houses</option>` +
     activeHouses

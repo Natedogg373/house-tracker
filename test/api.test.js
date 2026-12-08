@@ -54,21 +54,30 @@ describe("API", () => {
     assert.match(html, /price-chart/);
     assert.match(html, /href="\/about"/);
     assert.match(html, /href="\/rankings"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/prerequisites"/);
+    assert.match(html, /href="\/setup"/);
     assert.match(html, /href="\/commute"/);
-    assert.match(html, /href="\/graveyard"/);
+    assert.match(html, /href="\/manage"/);
     assert.match(html, /href="\/map"/);
+    assert.doesNotMatch(html, /href="\/survey"/);
+    assert.doesNotMatch(html, /href="\/prerequisites"/);
+    assert.doesNotMatch(html, /href="\/graveyard"/);
+    assert.doesNotMatch(html, /href="\/add"/);
     assert.match(html, /id="not-interested-btn"/);
     assert.match(html, /id="prereq-summary"/);
     assert.match(html, /id="commute-section"/);
     assert.match(html, /id="zillow-cta"/);
     assert.match(html, /id="fill-survey-cta"/);
     assert.match(html, /id="survey-section"/);
+    assert.match(html, /id="details-toc"/);
+    assert.match(html, /id="house-carousel"/);
+    assert.match(html, /id="section-house"/);
+    assert.match(html, /id="section-details"/);
+    assert.match(html, /id="section-price"/);
+    assert.match(html, /id="section-schools"/);
+    assert.match(html, /id="section-location"/);
     assert.match(html, /View on Zillow/);
     assert.match(html, /target="_blank"/);
     assert.match(html, /rel="noopener/);
-    assert.match(html, /id="schools-section"/);
     assert.match(html, /id="schools-list"/);
     assert.match(html, /id="media-card"/);
     assert.match(html, /id="photo"/);
@@ -116,14 +125,21 @@ describe("API", () => {
     assert.ok(manifest.icons.some((icon) => icon.src === "/icon-512.png" && icon.sizes === "512x512"));
   });
 
-  it("serves the add page", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/add`);
+  it("redirects /add to Manage houses", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/add`, { redirect: "manual" });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/manage?tab=add");
+  });
+
+  it("serves the manage page with add and graveyard tabs", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/manage`);
     const html = await res.text();
     assert.equal(res.status, 200);
-    assert.match(html, /Add a house/);
-    assert.match(html, /href="\/rankings"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/graveyard"/);
+    assert.match(html, /Manage houses/);
+    assert.match(html, /id="add-form"/);
+    assert.match(html, /id="graveyard-list"/);
+    assert.match(html, /href="\/manage"/);
+    assert.match(html, /href="\/setup"/);
     assert.match(html, /href="\/map"/);
     assert.match(html, /House Details/);
   });
@@ -138,8 +154,8 @@ describe("API", () => {
     assert.match(html, /leaflet.draw/);
     assert.match(html, /House Details/);
     assert.match(html, /href="\/map"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/graveyard"/);
+    assert.match(html, /href="\/setup"/);
+    assert.match(html, /href="\/manage"/);
   });
 
   it("serves the rankings page", async () => {
@@ -149,25 +165,18 @@ describe("API", () => {
     assert.match(html, /Rankings/);
     assert.match(html, /id="rank-list"/);
     assert.match(html, /href="\/rankings"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/graveyard"/);
+    assert.match(html, /href="\/setup"/);
+    assert.match(html, /href="\/manage"/);
     assert.match(html, /href="\/map"/);
     assert.match(html, /House Details/);
     assert.match(html, /\/js\/rankings\.js/);
     assert.match(html, /up\/down arrows/);
   });
 
-  it("serves the graveyard page", async () => {
-    const res = await fetch(`http://127.0.0.1:${port}/graveyard`);
-    const html = await res.text();
-    assert.equal(res.status, 200);
-    assert.match(html, /Graveyard/);
-    assert.match(html, /id="graveyard-list"/);
-    assert.match(html, /id="not-interested-list"/);
-    assert.match(html, /href="\/graveyard"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/map"/);
-    assert.match(html, /House Details/);
+  it("redirects /graveyard to Manage houses", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/graveyard`, { redirect: "manual" });
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), "/manage?tab=graveyard");
   });
 
   it("serves the about page with architecture and Cloudflare Pages roadmap", async () => {
@@ -180,8 +189,8 @@ describe("API", () => {
     assert.match(html, /Client-side password/);
     assert.match(html, /npm start/);
     assert.match(html, /href="\/rankings"/);
-    assert.match(html, /href="\/survey"/);
-    assert.match(html, /href="\/graveyard"/);
+    assert.match(html, /href="\/setup"/);
+    assert.match(html, /href="\/manage"/);
     assert.match(html, /href="\/map"/);
     assert.match(html, /House Details/);
     assert.doesNotMatch(html, /lime\s*1234/i);

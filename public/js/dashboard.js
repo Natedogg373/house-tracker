@@ -22,14 +22,8 @@ import {
   statusClass,
   zillowHref,
 } from "./common.js";
-import {
-  answerControlHtml,
-  answerHasContent,
-  collapseToggleHtml,
-  groupQuestionsBySection,
-  sectionProgress,
-  surveyFillUrl,
-} from "./survey-shared.js";
+import { surveyEditUrl, surveyFillUrl } from "./survey-shared.js";
+import { initSurveyFill } from "./survey-fill.js";
 import {
   METRIC_CRITERION_IDS,
   SCHOOL_LEVEL_CRITERION_IDS,
@@ -61,21 +55,26 @@ const mapPlaceholder = document.querySelector("#map-placeholder");
 const mapPlaceholderText = document.querySelector("#map-placeholder-text");
 const zillowCta = document.querySelector("#zillow-cta");
 const canvas = document.querySelector("#price-chart");
-const schoolsSection = document.querySelector("#schools-section");
+const schoolsSection = document.querySelector("#section-schools");
+const schoolsEmpty = document.querySelector("#schools-empty");
 const schoolsList = document.querySelector("#schools-list");
 const fillSurveyCta = document.querySelector("#fill-survey-cta");
 const surveySectionFill = document.querySelector("#survey-section-fill");
-const surveyEmpty = document.querySelector("#survey-empty");
-const surveyNoQuestions = document.querySelector("#survey-no-questions");
-const surveyAnswersList = document.querySelector("#survey-answers-list");
 const commuteSection = document.querySelector("#commute-section");
 const commuteEmpty = document.querySelector("#commute-empty");
 const commuteSummaryList = document.querySelector("#commute-summary-list");
+const carouselRoot = document.querySelector("#house-carousel");
+const carouselTrack = document.querySelector("#house-carousel-track");
+const carouselPrev = document.querySelector("#carousel-prev");
+const carouselNext = document.querySelector("#carousel-next");
+const detailsToc = document.querySelector("#details-toc");
 
 const STORAGE_KEY = "house-tracker:selected";
-let surveyCache = { slug: "", questions: [], sections: [], answers: [], status: null };
 let commuteCache = { slug: "", locations: [] };
 let prereqConfig = null;
+let surveyFillApi = null;
+let tocObserver = null;
+let carouselHouses = [];
 
 let chart;
 let payload = {
@@ -172,14 +171,18 @@ function hideMap() {
     leafletMap.remove();
     leafletMap = null;
   }
+  if (!mapEl) return;
   mapEl.replaceChildren();
   mapEl.hidden = true;
   mapEl.classList.add("hidden");
-  mapPlaceholder.hidden = false;
-  mapPlaceholder.classList.remove("hidden");
+  if (mapPlaceholder) {
+    mapPlaceholder.hidden = false;
+    mapPlaceholder.classList.remove("hidden");
+  }
 }
 
 function showMap(lat, lon, address) {
+  if (!mapEl || !mapPlaceholder) return;
   mapPlaceholder.hidden = true;
   mapPlaceholder.classList.add("hidden");
   mapEl.hidden = false;
@@ -220,26 +223,7 @@ async function resolveCoords(house) {
 }
 
 let mediaGen = 0;
-
-async function showFallback(house) {
-  photoEl.hidden = true;
-  photoEl.classList.add("hidden");
-  photoEl.removeAttribute("src");
-  photoEl.alt = "";
-  photoFallback.classList.add("visible");
-  hideMap();
-  mapPlaceholderText.textContent = "Looking up this address on the map…";
-  setZillowButton(house);
-
-  const gen = mediaGen;
-  const coords = await resolveCoords(house);
-  if (gen !== mediaGen) return;
-  if (coords) {
-    showMap(coords.lat, coords.lon, house.address);
-    return;
-  }
-  mapPlaceholderText.textContent = "No photo, and we couldn’t place this address on the map.";
-}
+let locationGen = 0;
 
 function setMedia(house) {
   mediaGen += 1;
@@ -248,12 +232,15 @@ function setMedia(house) {
   const url = house.photoUrl;
 
   if (!url) {
-    showFallback(house);
+    photoEl.hidden = true;
+    photoEl.classList.add("hidden");
+    photoEl.removeAttribute("src");
+    photoEl.alt = "";
+    photoFallback.classList.add("visible");
     return;
   }
 
   photoFallback.classList.remove("visible");
-  hideMap();
   photoEl.hidden = false;
   photoEl.classList.remove("hidden");
   photoEl.alt = house.address ? `Photo of ${house.address}` : "House photo";
@@ -264,9 +251,26 @@ function setMedia(house) {
   };
   photoEl.onerror = () => {
     if (gen !== mediaGen) return;
-    showFallback(house);
+    photoEl.hidden = true;
+    photoEl.classList.add("hidden");
+    photoEl.removeAttribute("src");
+    photoFallback.classList.add("visible");
   };
   photoEl.src = url;
+}
+
+async function setLocationMap(house) {
+  locationGen += 1;
+  const gen = locationGen;
+  hideMap();
+  if (mapPlaceholderText) mapPlaceholderText.textContent = "Looking up this address on the map…";
+  const coords = await resolveCoords(house);
+  if (gen !== locationGen) return;
+  if (coords) {
+    showMap(coords.lat, coords.lon, house.address);
+    return;
+  }
+  if (mapPlaceholderText) mapPlaceholderText.textContent = "We couldn’t place this address on the map.";
 }
 
 function renderChart(house, budget) {
@@ -375,7 +379,7 @@ function hiddenSet() {
 }
 
 function activeHouses() {
-  return (payload.houses || []).filter((house) => isActiveHouse(house, payload.interest));
+  return housesForDetailsSelect(payload.houses || [], payload.interest);
 }
 
 function selectedHouse() {
@@ -446,135 +450,122 @@ function schoolRowHtml(school, scored) {
 
 function renderSchools(house, scored) {
   const schools = schoolsForHouse(house, payload.schools);
-  if (!schools.length) {
-    schoolsSection.hidden = true;
-    schoolsList.innerHTML = "";
-    return;
-  }
-  schoolsSection.hidden = false;
+  if (schoolsEmpty) schoolsEmpty.hidden = schools.length > 0;
+  if (schoolsSection) schoolsSection.hidden = false;
   schoolsList.innerHTML = schools.map((school) => schoolRowHtml(school, scored)).join("");
-}
-
-function surveyAnswerRowHtml(answer, question) {
-  const archived = answer.archived;
-  const notes = String(answer.notes || "").trim();
-  const answered = answerHasContent(answer);
-  const questionForTitle = {
-    title: question?.title || answer.questionTitle,
-    text: answer.questionText,
-  };
-  const trailing = `<span class="survey-answer-status ${answered ? "is-answered" : "is-unanswered"}">${
-    answered ? "Answered" : "Unanswered"
-  }</span>${archived ? '<span class="pill">Archived</span>' : ""}`;
-  const valueHtml = answerControlHtml(
-    {
-      id: answer.questionId,
-      type: answer.questionType,
-      config: answer.questionConfig,
-      questionType: answer.questionType,
-      questionConfig: answer.questionConfig,
-    },
-    answer.value,
-    { readonly: true }
-  );
-  return `<li class="survey-answer-row survey-card is-collapsed ${archived ? "is-archived" : ""}" data-answer-id="${escapeHtml(
-    answer.id || answer.questionId
-  )}">
-    ${collapseToggleHtml(questionForTitle, { expanded: false, trailingHtml: trailing })}
-    <div class="survey-collapse-body" hidden>
-      <div class="survey-answer-control">${valueHtml}</div>
-      ${notes ? `<p class="survey-answer-notes">${escapeHtml(notes)}</p>` : ""}
-    </div>
-  </li>`;
-}
-
-function surveySectionAnswersHtml(group, answersByQuestion) {
-  if (!group.questions.length) return "";
-  const progress = sectionProgress(group.questions, answersByQuestion);
-  const rows = group.questions
-    .map((q) => {
-      const answer = answersByQuestion.get(q.id);
-      if (!answer || !answerHasContent(answer)) return "";
-      return surveyAnswerRowHtml(answer, q);
-    })
-    .filter(Boolean);
-  if (!rows.length) return "";
-  return `<li class="survey-section survey-section-answers">
-    <div class="survey-section-head">
-      <h3 class="survey-section-title">${escapeHtml(group.title)}</h3>
-      <p class="survey-section-progress">${progress.answered}/${progress.total} answered</p>
-    </div>
-    <ol class="survey-question-list survey-section-questions">${rows.join("")}</ol>
-  </li>`;
 }
 
 function renderSurveySection(house) {
   const href = surveyFillUrl(house.slug);
   if (fillSurveyCta) fillSurveyCta.href = href;
-  if (surveySectionFill) surveySectionFill.href = href;
-
-  const questions = surveyCache.questions || [];
-  const sections = surveyCache.sections || [];
-  const answers = surveyCache.answers || [];
-  const activeIds = new Set(questions.map((q) => q.id));
-  const answersByQuestion = new Map(answers.map((a) => [a.questionId, a]));
-  const archivedAnswers = answers.filter((a) => a.archived || !activeIds.has(a.questionId));
-  const hasContent = answers.some(answerHasContent);
-
-  if (!questions.length && !archivedAnswers.length) {
-    surveyNoQuestions.hidden = false;
-    surveyEmpty.hidden = true;
-    surveyAnswersList.hidden = true;
-    surveyAnswersList.innerHTML = "";
-    return;
-  }
-
-  surveyNoQuestions.hidden = true;
-  surveyEmpty.hidden = hasContent;
-  if (!hasContent) {
-    surveyAnswersList.hidden = true;
-    surveyAnswersList.innerHTML = "";
-    return;
-  }
-
-  const groups = groupQuestionsBySection(questions, sections);
-  const sectionRows = groups.map((group) => surveySectionAnswersHtml(group, answersByQuestion)).join("");
-  const archivedRows = archivedAnswers
-    .filter(answerHasContent)
-    .map((answer) => surveyAnswerRowHtml(answer, null))
-    .join("");
-  const archivedBlock = archivedRows
-    ? `<li class="survey-section survey-section-answers">
-        <div class="survey-section-head">
-          <h3 class="survey-section-title">Archived questions</h3>
-        </div>
-        <ol class="survey-question-list survey-section-questions">${archivedRows}</ol>
-      </li>`
-    : "";
-
-  surveyAnswersList.hidden = false;
-  surveyAnswersList.innerHTML = `${sectionRows}${archivedBlock}`;
+  if (surveySectionFill) surveySectionFill.href = surveyEditUrl();
+  if (surveyFillApi) surveyFillApi.loadHouse(house.slug);
 }
 
-async function loadSurvey(slug) {
-  if (!slug) {
-    surveyCache = { slug: "", questions: [], answers: [], sections: [], status: null };
+function streetTitle(house) {
+  const address = String(house.address || house.slug || "").trim();
+  const comma = address.indexOf(",");
+  return comma > 0 ? address.slice(0, comma).trim() : address;
+}
+
+function renderCarousel(houses, selectedSlug) {
+  carouselHouses = houses || [];
+  if (!carouselRoot || !carouselTrack) return;
+  if (!carouselHouses.length) {
+    carouselRoot.hidden = true;
+    carouselTrack.innerHTML = "";
     return;
   }
-  try {
-    const res = await fetch(`/api/survey/answers/${encodeURIComponent(slug)}`);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Could not load survey.");
-    surveyCache = {
-      slug,
-      questions: data.questions || [],
-      sections: data.sections || [],
-      answers: data.answers || [],
-      status: data.status || null,
-    };
-  } catch {
-    surveyCache = { slug, questions: [], sections: [], answers: [], status: null };
+  carouselRoot.hidden = false;
+  carouselTrack.innerHTML = carouselHouses
+    .map((house) => {
+      const selected = house.slug === selectedSlug;
+      const photo = house.photoUrl
+        ? `<img src="${escapeHtml(house.photoUrl)}" alt="" loading="lazy" />`
+        : `<div class="house-card-photo-empty" aria-hidden="true"><img src="/img/placeholder.svg" alt="" /></div>`;
+      return `<button type="button" class="house-card${selected ? " is-selected" : ""}" data-slug="${escapeHtml(
+        house.slug
+      )}" aria-pressed="${selected ? "true" : "false"}">
+        <span class="house-card-title">${escapeHtml(streetTitle(house))}</span>
+        <span class="house-card-photo">${photo}</span>
+      </button>`;
+    })
+    .join("");
+  const selectedCard = carouselTrack.querySelector(".house-card.is-selected");
+  if (selectedCard) {
+    requestAnimationFrame(() => {
+      selectedCard.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    });
   }
+  updateCarouselButtons();
+}
+
+function updateCarouselButtons() {
+  if (!carouselTrack || !carouselPrev || !carouselNext) return;
+  const max = carouselTrack.scrollWidth - carouselTrack.clientWidth;
+  const left = carouselTrack.scrollLeft;
+  carouselPrev.disabled = left <= 4;
+  carouselNext.disabled = left >= max - 4;
+}
+
+function scrollCarousel(dir) {
+  if (!carouselTrack) return;
+  const amount = Math.max(180, Math.floor(carouselTrack.clientWidth * 0.75));
+  carouselTrack.scrollBy({ left: dir * amount, behavior: "smooth" });
+}
+
+function bindCarousel() {
+  if (!carouselTrack) return;
+  carouselPrev?.addEventListener("click", () => scrollCarousel(-1));
+  carouselNext?.addEventListener("click", () => scrollCarousel(1));
+  carouselTrack.addEventListener("scroll", () => updateCarouselButtons(), { passive: true });
+  carouselTrack.addEventListener("click", (event) => {
+    const card = event.target.closest(".house-card");
+    if (!card?.dataset.slug) return;
+    selectHouse(card.dataset.slug, { replace: false });
+  });
+  window.addEventListener("resize", () => updateCarouselButtons());
+}
+
+function setActiveToc(sectionId) {
+  if (!detailsToc) return;
+  for (const link of detailsToc.querySelectorAll("a[data-section]")) {
+    const active = link.dataset.section === sectionId;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "true");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+function bindSectionNav() {
+  if (!detailsToc) return;
+  detailsToc.addEventListener("click", (event) => {
+    const link = event.target.closest("a[href^='#']");
+    if (!link) return;
+    const id = link.getAttribute("href")?.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActiveToc(link.dataset.section || id?.replace(/^section-/, "") || "");
+    history.replaceState(history.state, "", `#${id}`);
+  });
+
+  const sections = [...document.querySelectorAll(".details-section[data-section]")];
+  if (!sections.length || typeof IntersectionObserver !== "function") return;
+  if (tocObserver) tocObserver.disconnect();
+  tocObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+      if (!visible[0]) return;
+      const section = visible[0].target.dataset.section;
+      if (section) setActiveToc(section);
+    },
+    { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.25, 0.5, 0.75] }
+  );
+  for (const section of sections) tocObserver.observe(section);
 }
 
 function renderHouse(house) {
@@ -680,13 +671,13 @@ function renderHouse(house) {
 
   renderSchools(house, scored);
   setMedia(house);
+  setLocationMap(house);
   renderChart(house, budget);
-  if (surveyCache.slug === house.slug) renderSurveySection(house);
-  else {
-    loadSurvey(house.slug).then(() => {
-      if (selectedHouse()?.slug === house.slug) renderSurveySection(house);
-    });
-  }
+  renderSurveySection(house);
+  renderCarousel(
+    housesForDetailsSelect(payload.houses || [], payload.interest, house.slug),
+    house.slug
+  );
   if (commuteCache.slug === house.slug) renderCommuteSummary(house);
   else {
     loadCommuteSummary(house.slug).then(() => {
@@ -783,19 +774,6 @@ function selectHouse(slug, { replace = true } = {}) {
   if (house) renderHouse(house);
 }
 
-surveyAnswersList?.addEventListener("click", (event) => {
-  const toggle = event.target.closest(".survey-collapse-toggle");
-  if (!toggle || !surveyAnswersList.contains(toggle)) return;
-  const row = toggle.closest(".survey-answer-row");
-  if (!row) return;
-  const body = row.querySelector(".survey-collapse-body");
-  const expanding = row.classList.contains("is-collapsed");
-  row.classList.toggle("is-collapsed", !expanding);
-  row.classList.toggle("is-expanded", expanding);
-  toggle.setAttribute("aria-expanded", expanding ? "true" : "false");
-  if (body) body.hidden = !expanding;
-});
-
 select.addEventListener("change", () => {
   selectHouse(select.value, { replace: false });
 });
@@ -863,5 +841,8 @@ async function load() {
   }
 }
 
+surveyFillApi = initSurveyFill();
+bindCarousel();
+bindSectionNav();
 load();
 setInterval(load, 30000);

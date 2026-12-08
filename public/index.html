@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="/css/styles.css" />
     <link rel="stylesheet" href="/vendor/leaflet.css" />
   </head>
-  <body>
+  <body class="details-body">
     <header class="site-header">
       <a class="brand" href="/">
         <img src="/favicon.svg" alt="" />
@@ -27,112 +27,152 @@
       <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
         <span class="nav-toggle-bars" aria-hidden="true"></span>
       </button>
-      <nav id="site-nav" class="nav" aria-label="Primary">
+            <nav id="site-nav" class="nav" aria-label="Primary">
         <a href="/" aria-current="page">House Details</a>
         <a href="/map">Map</a>
         <a href="/rankings">Rankings</a>
-        <a href="/survey">Survey</a>
-        <a href="/prerequisites">Prerequisites</a>
+        <a href="/setup">Setup</a>
         <a href="/commute">Commute</a>
-        <a href="/graveyard">Graveyard</a>
-        <a href="/add">Add house</a>
+        <a href="/manage">Manage houses</a>
         <a href="/about">About</a>
       </nav>
     </header>
 
-    <main>
-      <section class="panel toolbar">
-        <div class="toolbar-row">
-          <label for="house-select">
-            Viewing
-            <select id="house-select"></select>
-          </label>
-          <label class="include-toggle" for="include-not-interested">
-            <input type="checkbox" id="include-not-interested" />
-            Include not interested
-          </label>
-        </div>
-        <p id="sample-banner" class="banner sample" hidden>
-          Showing sample houses for demo. Real listings appear here once JSON files land in
-          <code>data/houses/</code>.
-        </p>
-      </section>
+    <main class="details-layout">
+      <aside class="details-side" aria-label="Section navigation">
+        <nav id="details-toc" class="details-toc" aria-label="House sections">
+          <a href="#section-house" data-section="house">House</a>
+          <a href="#section-details" data-section="details">Details</a>
+          <a href="#section-price" data-section="price">Price history</a>
+          <a href="#section-schools" data-section="schools">Schools</a>
+          <a href="#section-location" data-section="location">Location</a>
+        </nav>
+      </aside>
 
-      <section id="empty" class="panel empty hidden">
-        <h1>No houses yet</h1>
-        <p>Add a Zillow link or address, then wait a few minutes for House Tracker to write the listing here.</p>
-        <p><a href="/add">Add a house</a></p>
-      </section>
-
-      <section id="house-view">
-        <div class="hero">
-          <p class="kicker">
-            <span id="status" class="pill">For sale</span>
-            <span id="inside-badge" class="pill inside hidden"></span>
-            <span id="interest-badge" class="pill not-interested hidden"></span>
+      <div class="details-content">
+        <section id="section-house" class="panel toolbar details-section" data-section="house">
+          <div class="toolbar-row">
+            <label for="house-select">
+              Viewing
+              <select id="house-select"></select>
+            </label>
+            <label class="include-toggle" for="include-not-interested">
+              <input type="checkbox" id="include-not-interested" />
+              Include not interested
+            </label>
+          </div>
+          <div class="house-carousel" id="house-carousel" hidden>
+            <button type="button" class="house-carousel-btn" id="carousel-prev" aria-label="Previous houses">
+              ‹
+            </button>
+            <div class="house-carousel-track" id="house-carousel-track" tabindex="0"></div>
+            <button type="button" class="house-carousel-btn" id="carousel-next" aria-label="Next houses">
+              ›
+            </button>
+          </div>
+          <p id="sample-banner" class="banner sample" hidden>
+            Showing sample houses for demo. Real listings appear here once JSON files land in
+            <code>data/houses/</code>.
           </p>
-          <h1 id="address">Loading…</h1>
-          <figure class="photo-card" id="media-card">
-            <img id="photo" alt="House photo" />
-            <div id="photo-fallback" class="photo-fallback">
-              <div id="house-map" class="house-map hidden" title="Map of the selected house" hidden></div>
-              <div id="map-placeholder" class="map-placeholder">
-                <img src="/img/placeholder.svg" alt="" />
-                <p id="map-placeholder-text">Looking up this address on the map…</p>
+        </section>
+
+        <section id="empty" class="panel empty hidden">
+          <h1>No houses yet</h1>
+          <p>Add a Zillow link or address, then wait a few minutes for House Tracker to write the listing here.</p>
+          <p><a href="/manage?tab=add">Add a house</a></p>
+        </section>
+
+        <section id="house-view">
+          <section id="section-details" class="details-section" data-section="details">
+            <div class="hero">
+              <p class="kicker">
+                <span id="status" class="pill">For sale</span>
+                <span id="inside-badge" class="pill inside hidden"></span>
+                <span id="interest-badge" class="pill not-interested hidden"></span>
+              </p>
+              <h1 id="address">Loading…</h1>
+              <figure class="photo-card" id="media-card">
+                <img id="photo" alt="House photo" />
+                <div id="photo-fallback" class="photo-fallback">
+                  <div class="map-placeholder" id="photo-placeholder">
+                    <img src="/img/placeholder.svg" alt="" />
+                    <p>No photo for this listing</p>
+                  </div>
+                </div>
+              </figure>
+              <p id="budget-banner" class="banner" hidden></p>
+              <p id="prereq-summary" class="prereq-summary" hidden></p>
+              <div class="actions house-actions">
+                <a
+                  id="zillow-cta"
+                  class="zillow-cta hidden"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >View on Zillow</a>
+                <a id="fill-survey-cta" class="button-link button-link-solid" href="#survey-section">Fill survey</a>
+                <button type="button" id="not-interested-btn" class="danger">Not interested</button>
               </div>
             </div>
-          </figure>
-          <p id="budget-banner" class="banner" hidden></p>
-          <p id="prereq-summary" class="prereq-summary" hidden></p>
-          <div class="actions house-actions">
-            <a
-              id="zillow-cta"
-              class="zillow-cta hidden"
-              target="_blank"
-              rel="noopener noreferrer"
-            >View on Zillow</a>
-            <a id="fill-survey-cta" class="button-link button-link-solid" href="/survey/fill">Fill survey</a>
-            <button type="button" id="not-interested-btn" class="danger">Not interested</button>
-          </div>
-        </div>
 
-        <div class="metrics" id="metrics"></div>
+            <div class="metrics" id="metrics"></div>
 
-        <section class="panel schools-card" id="schools-section" hidden>
-          <h2>Schools</h2>
-          <ul class="schools-list" id="schools-list"></ul>
+            <section class="panel commute-summary-card" id="commute-section" hidden>
+              <div class="survey-answers-head">
+                <h2>Commute</h2>
+                <a class="button-link" href="/commute">Open Commute</a>
+              </div>
+              <p id="commute-empty" class="muted" hidden>No commute samples yet for this house.</p>
+              <ul id="commute-summary-list" class="commute-summary-list" hidden></ul>
+            </section>
+
+            <section class="panel survey-answers-card" id="survey-section">
+              <div class="survey-answers-head">
+                <h2>House survey</h2>
+                <a id="survey-section-fill" class="button-link" href="/setup?tab=survey">Edit questions</a>
+              </div>
+              <div id="survey-fill">
+                <div class="actions house-actions survey-fill-actions">
+                  <button type="button" id="save-answers" disabled>Save answers</button>
+                </div>
+                <p id="fill-save-status" class="banner" hidden></p>
+                <p id="fill-pick" class="survey-empty-note" hidden>Select a house to fill its survey.</p>
+                <p id="fill-missing" class="banner sample hidden">
+                  This address isn’t in the current active list, but answers can still be saved.
+                </p>
+                <p id="fill-empty" class="survey-empty-note hidden">
+                  No survey questions yet. Add some under <a href="/setup?tab=survey">Survey builder</a>.
+                </p>
+                <p id="survey-empty" class="survey-empty-note" hidden></p>
+                <p id="survey-no-questions" class="survey-empty-note" hidden></p>
+                <ol id="fill-question-list" class="survey-section-list" aria-label="Survey answers" hidden></ol>
+                <ol id="survey-answers-list" class="survey-answers-list survey-section-list" hidden></ol>
+              </div>
+            </section>
+          </section>
+
+          <section id="section-price" class="panel chart-card details-section" data-section="price">
+            <h2>Price over time</h2>
+            <div class="chart-wrap">
+              <canvas id="price-chart" aria-label="Listing price over time"></canvas>
+            </div>
+          </section>
+
+          <section id="section-schools" class="panel schools-card details-section" data-section="schools">
+            <h2>Schools</h2>
+            <p id="schools-empty" class="muted" hidden>No schools linked to this house yet.</p>
+            <ul class="schools-list" id="schools-list"></ul>
+          </section>
+
+          <section id="section-location" class="panel location-card details-section" data-section="location">
+            <h2>Location</h2>
+            <div id="house-map" class="house-map location-map hidden" title="Map of the selected house" hidden></div>
+            <div id="map-placeholder" class="map-placeholder">
+              <img src="/img/placeholder.svg" alt="" />
+              <p id="map-placeholder-text">Looking up this address on the map…</p>
+            </div>
+          </section>
         </section>
-
-        <section class="panel chart-card">
-          <h2>Price over time</h2>
-          <div class="chart-wrap">
-            <canvas id="price-chart" aria-label="Listing price over time"></canvas>
-          </div>
-        </section>
-
-        <section class="panel commute-summary-card" id="commute-section" hidden>
-          <div class="survey-answers-head">
-            <h2>Commute</h2>
-            <a class="button-link" href="/commute">Open Commute</a>
-          </div>
-          <p id="commute-empty" class="muted" hidden>No commute samples yet for this house.</p>
-          <ul id="commute-summary-list" class="commute-summary-list" hidden></ul>
-        </section>
-
-        <section class="panel survey-answers-card" id="survey-section">
-          <div class="survey-answers-head">
-            <h2>House survey</h2>
-            <a id="survey-section-fill" class="button-link" href="/survey/fill">Fill survey</a>
-          </div>
-          <p id="survey-empty" class="survey-empty-note" hidden>
-            Survey not filled out yet for this house.
-          </p>
-          <p id="survey-no-questions" class="survey-empty-note" hidden>
-            No survey questions yet. Add some under <a href="/survey?mode=edit">Edit survey</a>.
-          </p>
-          <ol id="survey-answers-list" class="survey-answers-list survey-section-list" hidden></ol>
-        </section>
-      </section>
+      </div>
     </main>
 
     <script src="/vendor/chart.umd.min.js"></script>
