@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Manage houses · House Tracker</title>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#00688f" />
+    <meta name="apple-mobile-web-app-title" content="Houses" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" />
+        <span>House Tracker</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+            <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href="/">House Details</a>
+        <a href="/map">Map</a>
+        <a href="/rankings">Rankings</a>
+        <a href="/setup">Setup</a>
+        <a href="/commute">Commute</a>
+        <a href="/manage" aria-current="page">Manage houses</a>
+        <a href="/about">About</a>
+      </nav>
+    </header>
+
+    <main id="manage-page" class="manage-page">
+      <section class="panel manage-intro">
+        <h1>Manage houses</h1>
+        <p class="lede">Add a listing to watch, or review sold and no-longer-interested homes.</p>
+        <div class="page-tabs" role="tablist" aria-label="Manage sections">
+          <button type="button" class="page-tab is-active" role="tab" data-tab="add" aria-selected="true">
+            Add house
+          </button>
+          <button type="button" class="page-tab" role="tab" data-tab="graveyard" aria-selected="false">
+            Graveyard
+          </button>
+        </div>
+      </section>
+
+      <section id="manage-add" class="manage-tab-panel" data-tab-panel="add" role="tabpanel">
+        <section class="panel">
+          <h2>Add a house</h2>
+          <p class="lede">
+            Paste a Zillow listing URL or type a street address. We’ll send it to House Tracker, which looks the
+            home up on Zillow in a browser — that’s slow, so expect a few minutes before it shows on House Details.
+          </p>
+
+          <form id="add-form" class="form-stack">
+            <label class="field" for="house-input">
+              Zillow link or street address
+              <input
+                id="house-input"
+                name="input"
+                type="text"
+                autocomplete="off"
+                placeholder="https://www.zillow.com/homedetails/… or 9223 Seagrove Dr, Dallas, TX"
+                required
+              />
+            </label>
+            <div class="actions">
+              <button id="submit" type="submit">Send to House Tracker</button>
+              <a class="button-link" href="/">Back to House Details</a>
+            </div>
+          </form>
+
+          <p id="result" class="banner" hidden></p>
+        </section>
+      </section>
+
+      <section id="manage-graveyard" class="manage-tab-panel" data-tab-panel="graveyard" role="tabpanel" hidden>
+        <section class="panel graveyard-intro">
+          <h2>Graveyard</h2>
+          <p class="lede">
+            Houses that sold while we were watching them, plus listings we marked as no longer interested.
+            Original and lowest list prices come from weekly history; sale price is shown when House Tracker
+            can get it from Zillow — often it cannot.
+          </p>
+          <p id="sample-banner" class="banner sample" hidden>
+            Showing sample houses for demo. Real sold listings appear here once JSON files in
+            <code>data/houses/</code> are marked Sold.
+          </p>
+          <p id="error-banner" class="banner error" hidden></p>
+          <p id="action-banner" class="banner" hidden></p>
+        </section>
+
+        <section id="empty" class="panel empty hidden">
+          <h2>Nothing in the graveyard yet</h2>
+          <p>
+            When a watched listing is marked Sold, or you tap Not interested on House Details, it will show
+            up here. Pending and for-sale homes stay on House Details.
+          </p>
+          <p><a href="/">Back to House Details</a></p>
+        </section>
+
+        <section id="graveyard-view" class="hidden">
+          <section id="sold-section" class="grave-section hidden">
+            <h2>Sold</h2>
+            <p id="graveyard-count" class="graveyard-count"></p>
+            <ol id="graveyard-list" class="graveyard-list" aria-label="Sold houses"></ol>
+          </section>
+          <section id="not-interested-section" class="grave-section hidden">
+            <h2>No longer interested</h2>
+            <p id="not-interested-count" class="graveyard-count"></p>
+            <ol id="not-interested-list" class="graveyard-list" aria-label="No longer interested houses"></ol>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="/js/nav.js"></script>
+    <script type="module" src="/js/manage.js"></script>
+    <script type="module" src="/js/add.js"></script>
+    <script type="module" src="/js/graveyard.js"></script>
+  </body>
+</html>

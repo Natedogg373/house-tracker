@@ -63,14 +63,14 @@ describe("housesForDetailsSelect", async () => {
   it("keeps a sold graveyard house as the selected entry only when current", () => {
     assert.deepEqual(
       housesForDetailsSelect(houses, interest, "sold-house").map((h) => h.slug),
-      ["active-a", "active-b", "sold-house"]
+      ["active-a", "sold-house", "active-b"]
     );
   });
 
   it("keeps a not-interested graveyard house as the selected entry only when current", () => {
     assert.deepEqual(
       housesForDetailsSelect(houses, interest, "ni-house").map((h) => h.slug),
-      ["active-a", "active-b", "ni-house"]
+      ["active-a", "ni-house", "active-b"]
     );
   });
 
@@ -84,5 +84,36 @@ describe("housesForDetailsSelect", async () => {
   it("handles empty input", () => {
     assert.deepEqual(housesForDetailsSelect([], interest, "sold-house"), []);
     assert.deepEqual(housesForDetailsSelect(null, interest), []);
+  });
+
+  it("sorts by numeric street number ascending", async () => {
+    const { sortHousesByStreetNumber, compareHousesByStreetNumber, streetNumberParts } =
+      await loadCommon();
+    assert.deepEqual(streetNumberParts("14007 Abronia Ln"), { number: 14007, rest: "Abronia Ln" });
+    assert.deepEqual(streetNumberParts("9101 Longmeadow"), { number: 9101, rest: "Longmeadow" });
+    assert.equal(
+      compareHousesByStreetNumber(
+        { address: "9101 Longmeadow Dr" },
+        { address: "14007 Abronia Ln" }
+      ) < 0,
+      true
+    );
+    const sorted = sortHousesByStreetNumber([
+      { slug: "a", address: "14007 Abronia Ln, Dallas, TX" },
+      { slug: "b", address: "9101 Longmeadow Dr, Dallas, TX" },
+      { slug: "c", address: "9223 Seagrove Dr, Dallas, TX" },
+      { slug: "d", address: "No Number St" },
+    ]).map((h) => h.slug);
+    assert.deepEqual(sorted, ["b", "c", "a", "d"]);
+
+    const selectSorted = housesForDetailsSelect(
+      [
+        { slug: "a", address: "14007 Abronia Ln", status: "For sale" },
+        { slug: "b", address: "9101 Longmeadow Dr", status: "For sale" },
+        { slug: "c", address: "100 Apple St", status: "For sale" },
+      ],
+      { notInterested: [], pendingReactivation: [] }
+    ).map((h) => h.slug);
+    assert.deepEqual(selectSorted, ["c", "b", "a"]);
   });
 });

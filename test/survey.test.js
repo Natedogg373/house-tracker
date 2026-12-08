@@ -361,31 +361,42 @@ describe("survey API", () => {
     fs.rmSync(dbPath, { force: true });
   });
 
-  it("serves the unified Survey tab with Fill/View default and Edit mode", async () => {
-    const setup = await fetch(`http://127.0.0.1:${port}/survey`);
-    const setupHtml = await setup.text();
-    assert.equal(setup.status, 200);
-    assert.match(setupHtml, /House Survey/);
-    assert.match(setupHtml, /data-mode="fill"/);
-    assert.match(setupHtml, /data-mode="edit"/);
-    assert.match(setupHtml, /id="survey-house-input"/);
-    assert.match(setupHtml, /id="save-answers"/);
+  it("redirects /survey builder to Setup and fill URLs to House Details", async () => {
+    const setup = await fetch(`http://127.0.0.1:${port}/survey`, { redirect: "manual" });
+    assert.equal(setup.status, 302);
+    assert.equal(setup.headers.get("location"), "/setup?tab=survey");
+
+    const edit = await fetch(`http://127.0.0.1:${port}/survey?mode=edit`, { redirect: "manual" });
+    assert.equal(edit.status, 302);
+    assert.equal(edit.headers.get("location"), "/setup?tab=survey");
+
+    const fillHouse = await fetch(`http://127.0.0.1:${port}/survey?house=demo`, {
+      redirect: "manual",
+    });
+    assert.equal(fillHouse.status, 302);
+    assert.equal(fillHouse.headers.get("location"), "/?house=demo#survey-section");
+
+    const setupPage = await fetch(`http://127.0.0.1:${port}/setup?tab=survey`);
+    const setupHtml = await setupPage.text();
+    assert.equal(setupPage.status, 200);
+    assert.match(setupHtml, /Setup/);
     assert.match(setupHtml, /id="add-question"/);
     assert.match(setupHtml, /id="add-section"/);
-    assert.match(setupHtml, /href="\/survey"/);
-    assert.match(setupHtml, /survey-page\.js/);
+    assert.match(setupHtml, /id="prereq-list"/);
+    assert.match(setupHtml, /href="\/setup"/);
+    assert.match(setupHtml, /setup\.js/);
   });
 
-  it("redirects legacy /survey/fill to the Survey tab with house query", async () => {
+  it("redirects legacy /survey/fill to House Details survey section", async () => {
     const fill = await fetch(`http://127.0.0.1:${port}/survey/fill?house=demo`, {
       redirect: "manual",
     });
     assert.equal(fill.status, 302);
-    assert.equal(fill.headers.get("location"), "/survey?house=demo");
+    assert.equal(fill.headers.get("location"), "/?house=demo#survey-section");
 
     const bare = await fetch(`http://127.0.0.1:${port}/survey/fill`, { redirect: "manual" });
     assert.equal(bare.status, 302);
-    assert.equal(bare.headers.get("location"), "/survey");
+    assert.equal(bare.headers.get("location"), "/#survey-section");
   });
 
   it("creates, lists, updates, reorders, and archives questions over HTTP", async () => {

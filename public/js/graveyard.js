@@ -1,4 +1,12 @@
-import { detailsUrl, escapeHtml, formatDate, formatMoney, show, statusClass } from "./common.js";
+import {
+  detailsUrl,
+  escapeHtml,
+  formatDate,
+  formatMoney,
+  show,
+  sortHousesByStreetNumber,
+  statusClass,
+} from "./common.js";
 
 const sampleBanner = document.querySelector("#sample-banner");
 const errorBanner = document.querySelector("#error-banner");
@@ -104,8 +112,8 @@ function showAction(kind, text) {
 }
 
 function render(payload) {
-  const sold = payload.sold || payload.houses || [];
-  const notInterested = payload.notInterested || [];
+  const sold = sortHousesByStreetNumber(payload.sold || payload.houses || []);
+  const notInterested = sortHousesByStreetNumber(payload.notInterested || []);
   sampleBanner.hidden = payload.source !== "sample";
   errorBanner.hidden = true;
   if (!sold.length && !notInterested.length) {

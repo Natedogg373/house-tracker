@@ -12,27 +12,20 @@ export const TYPE_LABELS = {
 export const OTHER_SECTION_TITLE = "Other";
 export const TITLE_FALLBACK_MAX = 72;
 
-/** Fill/view URL on the unified Survey tab (default mode). */
+/** Fill/view lives on House Details; keep helper name for rankings/details CTAs. */
 export function surveyFillUrl(slug) {
-  const params = new URLSearchParams();
-  if (slug) params.set("house", String(slug));
-  const query = params.toString();
-  return query ? `/survey?${query}` : "/survey";
+  if (slug) return `/?house=${encodeURIComponent(String(slug))}#survey-section`;
+  return "/#survey-section";
 }
 
-export function surveyEditUrl(slug = "") {
-  const params = new URLSearchParams();
-  params.set("mode", "edit");
-  if (slug) params.set("house", String(slug));
-  return `/survey?${params.toString()}`;
+/** Survey builder lives on Setup. */
+export function surveyEditUrl(_slug = "") {
+  return "/setup?tab=survey";
 }
 
 export function surveyPageUrl({ mode = "fill", house = "" } = {}) {
-  const params = new URLSearchParams();
-  if (mode === "edit") params.set("mode", "edit");
-  if (house) params.set("house", String(house));
-  const query = params.toString();
-  return query ? `/survey?${query}` : "/survey";
+  if (mode === "edit") return surveyEditUrl(house);
+  return surveyFillUrl(house);
 }
 
 export function parseSurveyUrl(href = "") {

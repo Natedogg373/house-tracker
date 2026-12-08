@@ -102,10 +102,6 @@ app.disable("x-powered-by");
 app.use(express.json({ limit: "256kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
-app.get("/add", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "add.html"));
-});
-
 app.get("/about", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "about.html"));
 });
@@ -114,33 +110,56 @@ app.get("/rankings", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "rankings.html"));
 });
 
-app.get("/graveyard", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "graveyard.html"));
-});
-
 app.get("/map", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "map.html"));
 });
 
-app.get("/survey", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "survey.html"));
+app.get("/setup", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "setup.html"));
 });
 
-app.get("/prerequisites", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "prerequisites.html"));
+app.get("/manage", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "manage.html"));
 });
 
 app.get("/commute", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "commute.html"));
 });
 
-// Legacy fill URL → unified Survey tab (Fill / View is the default mode).
-app.get("/survey/fill", (req, res) => {
-  const params = new URLSearchParams();
+// Legacy pages → Setup / Manage / House Details.
+app.get("/add", (_req, res) => {
+  res.redirect(302, "/manage?tab=add");
+});
+
+app.get("/graveyard", (_req, res) => {
+  res.redirect(302, "/manage?tab=graveyard");
+});
+
+app.get("/prerequisites", (_req, res) => {
+  res.redirect(302, "/setup?tab=prerequisites");
+});
+
+app.get("/survey", (req, res) => {
+  const mode = typeof req.query.mode === "string" ? req.query.mode.trim().toLowerCase() : "";
   const house = typeof req.query.house === "string" ? req.query.house.trim() : "";
-  if (house) params.set("house", house);
-  const query = params.toString();
-  res.redirect(302, query ? `/survey?${query}` : "/survey");
+  if (mode === "edit" || mode === "setup") {
+    res.redirect(302, "/setup?tab=survey");
+    return;
+  }
+  if (house) {
+    res.redirect(302, `/?house=${encodeURIComponent(house)}#survey-section`);
+    return;
+  }
+  res.redirect(302, "/setup?tab=survey");
+});
+
+app.get("/survey/fill", (req, res) => {
+  const house = typeof req.query.house === "string" ? req.query.house.trim() : "";
+  if (house) {
+    res.redirect(302, `/?house=${encodeURIComponent(house)}#survey-section`);
+    return;
+  }
+  res.redirect(302, "/#survey-section");
 });
 
 app.get("/api/health", (_req, res) => {
