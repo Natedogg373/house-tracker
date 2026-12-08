@@ -493,11 +493,20 @@ function renderCarousel(houses, selectedSlug) {
     .join("");
   const selectedCard = carouselTrack.querySelector(".house-card.is-selected");
   if (selectedCard) {
-    requestAnimationFrame(() => {
-      selectedCard.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-    });
+    requestAnimationFrame(() => scrollChildIntoTrack(carouselTrack, selectedCard));
   }
   updateCarouselButtons();
+}
+
+/** Scroll only within a horizontal track — never the page (iOS scrollIntoView can widen the viewport). */
+function scrollChildIntoTrack(track, child, { smooth = true } = {}) {
+  if (!track || !child) return;
+  const trackRect = track.getBoundingClientRect();
+  const childRect = child.getBoundingClientRect();
+  const delta =
+    childRect.left - trackRect.left - (trackRect.width - childRect.width) / 2;
+  const next = Math.max(0, Math.min(track.scrollWidth - track.clientWidth, track.scrollLeft + delta));
+  track.scrollTo({ left: next, behavior: smooth ? "smooth" : "auto" });
 }
 
 function updateCarouselButtons() {
@@ -529,12 +538,35 @@ function bindCarousel() {
 
 function setActiveToc(sectionId) {
   if (!detailsToc) return;
+  let activeLink = null;
   for (const link of detailsToc.querySelectorAll("a[data-section]")) {
     const active = link.dataset.section === sectionId;
     link.classList.toggle("is-active", active);
-    if (active) link.setAttribute("aria-current", "true");
-    else link.removeAttribute("aria-current");
+    if (active) {
+      link.setAttribute("aria-current", "true");
+      activeLink = link;
+    } else {
+      link.removeAttribute("aria-current");
+    }
   }
+  if (activeLink && detailsToc.scrollWidth > detailsToc.clientWidth + 4) {
+    scrollChildIntoTrack(detailsToc, activeLink, { smooth: true });
+  }
+}
+
+function stickyOffsetPx() {
+  const header = document.querySelector(".site-header");
+  const side = document.querySelector(".details-side");
+  const headerH = header?.getBoundingClientRect().height || 60;
+  const tocH = side?.getBoundingClientRect().height || 52;
+  const narrow = window.matchMedia("(max-width: 860px)").matches;
+  return narrow ? headerH + tocH + 8 : headerH + 12;
+}
+
+function scrollToSection(target) {
+  if (!target) return;
+  const top = window.scrollY + target.getBoundingClientRect().top - stickyOffsetPx();
+  window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
 }
 
 function bindSectionNav() {
@@ -546,7 +578,7 @@ function bindSectionNav() {
     const target = id ? document.getElementById(id) : null;
     if (!target) return;
     event.preventDefault();
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToSection(target);
     setActiveToc(link.dataset.section || id?.replace(/^section-/, "") || "");
     history.replaceState(history.state, "", `#${id}`);
   });
@@ -563,7 +595,10 @@ function bindSectionNav() {
       const section = visible[0].target.dataset.section;
       if (section) setActiveToc(section);
     },
-    { rootMargin: "-20% 0px -55% 0px", threshold: [0.1, 0.25, 0.5, 0.75] }
+    {
+      rootMargin: `-${Math.round(stickyOffsetPx())}px 0px -55% 0px`,
+      threshold: [0.08, 0.2, 0.4, 0.65],
+    }
   );
   for (const section of sections) tocObserver.observe(section);
 }
