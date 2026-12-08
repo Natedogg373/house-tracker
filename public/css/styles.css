@@ -21,6 +21,8 @@
   --radius: 18px;
   --font: "Outfit", system-ui, sans-serif;
   --serif: "Fraunces", Georgia, serif;
+  --site-header-height: 3.75rem;
+  --details-toc-offset: 3.35rem;
 }
 
 * {
@@ -32,15 +34,17 @@ html {
   text-size-adjust: 100%;
 }
 
-html,
+html {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip; /* last-resort safety net; do not put this on body (breaks sticky) */
+}
+
 body {
   margin: 0;
   min-height: 100%;
   max-width: 100%;
-  overflow-x: clip;
-}
-
-body {
+  overflow-x: visible;
   font-family: var(--font);
   color: var(--ink);
   background:
@@ -120,7 +124,10 @@ a {
 
 main {
   width: min(1120px, calc(100% - 1.5rem));
+  max-width: 100%;
   margin: 1.5rem auto 4rem;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .panel {
@@ -129,6 +136,9 @@ main {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.25rem;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .toolbar {
@@ -170,6 +180,9 @@ button:focus-visible {
   padding: 0.75rem 0.95rem;
   border-radius: 12px;
   font-size: 0.95rem;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
 }
 
 .banner.sample {
@@ -221,6 +234,10 @@ button:focus-visible {
   font-weight: 600;
   background: var(--bg-deep);
   color: var(--muted);
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
 }
 
 .pill.sale {
@@ -267,6 +284,9 @@ h2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.15rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .metric {
@@ -275,6 +295,9 @@ h2 {
   border-radius: 14px;
   padding: 0.9rem 1rem;
   min-height: 88px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .metric .label {
@@ -290,6 +313,9 @@ h2 {
 .metric .value {
   font-size: 1.12rem;
   font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .metric.price.over {
@@ -397,7 +423,8 @@ h2 {
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  min-width: 12.5rem;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.85rem 1.3rem;
   border-radius: 999px;
   background: #006aff;
@@ -407,6 +434,7 @@ h2 {
   letter-spacing: 0.01em;
   text-decoration: none;
   box-shadow: 0 4px 14px rgba(0, 80, 180, 0.28);
+  box-sizing: border-box;
 }
 
 .zillow-cta:hover {
@@ -522,6 +550,10 @@ h2 {
 .chart-wrap {
   position: relative;
   height: 360px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .empty {
@@ -572,6 +604,8 @@ input[type="text"] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
+  max-width: 100%;
+  min-width: 0;
 }
 
 button {
@@ -3616,14 +3650,20 @@ textarea.survey-input {
   grid-template-columns: 11.5rem minmax(0, 1fr);
   gap: 1.25rem;
   width: min(1180px, calc(100% - 1.5rem));
+  max-width: 100%;
   margin: 1.5rem auto 4rem;
   align-items: start;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .details-side {
   position: sticky;
-  top: 5.25rem;
+  top: calc(var(--site-header-height) + 0.65rem);
   align-self: start;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 40;
 }
 
 .details-toc {
@@ -3634,6 +3674,9 @@ textarea.survey-input {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .details-toc a {
@@ -3654,12 +3697,33 @@ textarea.survey-input {
 
 .details-content {
   min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 1.1rem;
+  overflow-x: clip;
 }
 
 .details-section {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1rem);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hero,
+.photo-card,
+.chart-card,
+.schools-card,
+.location-card,
+.survey-answers-card,
+.commute-summary-card {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.schools-list,
+.commute-summary-list {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .location-card {
@@ -3672,6 +3736,7 @@ textarea.survey-input {
   inset: auto;
   z-index: auto;
   width: 100%;
+  max-width: 100%;
   height: min(360px, 55vw);
   min-height: 240px;
   border-radius: 14px;
@@ -3685,6 +3750,7 @@ textarea.survey-input {
   min-height: 220px;
   border-radius: 14px;
   background: #ece6db;
+  max-width: 100%;
 }
 
 .house-carousel {
@@ -3693,16 +3759,22 @@ textarea.survey-input {
   gap: 0.45rem;
   align-items: center;
   margin-top: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
 }
 
 .house-carousel-track {
   display: flex;
   gap: 0.65rem;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   padding: 0.15rem 0.1rem 0.45rem;
   scrollbar-width: thin;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .house-carousel-btn {
@@ -3726,6 +3798,8 @@ textarea.survey-input {
 .house-card {
   appearance: none;
   flex: 0 0 8.6rem;
+  width: 8.6rem;
+  max-width: 70vw;
   scroll-snap-align: start;
   border: 1px solid var(--line);
   background: #fff;
@@ -3736,6 +3810,8 @@ textarea.survey-input {
   color: inherit;
   display: grid;
   gap: 0.4rem;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .house-card.is-selected {
@@ -3747,12 +3823,15 @@ textarea.survey-input {
   font: 600 0.78rem/1.25 var(--font);
   color: var(--ink);
   min-height: 2.3em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .house-card-photo,
 .house-card-photo img,
 .house-card-photo-empty {
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 10px;
@@ -3771,28 +3850,38 @@ textarea.survey-input {
   opacity: 0.55;
 }
 
+/* Mobile + tablet: horizontal sticky section bar (flex column so sticky isn't trapped in a short grid cell) */
 @media (max-width: 860px) {
   .details-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
     width: min(1120px, calc(100% - 1rem));
+    max-width: 100%;
     margin-top: 0.85rem;
   }
 
   .details-side {
     position: sticky;
-    top: 0;
-    z-index: 20;
-    margin: 0 -0.15rem;
+    top: var(--site-header-height);
+    z-index: 45;
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    align-self: stretch;
   }
 
   .details-toc {
     display: flex;
     gap: 0.35rem;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding: 0.55rem;
     max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .details-toc::-webkit-scrollbar {
@@ -3807,10 +3896,23 @@ textarea.survey-input {
   }
 
   .details-section {
-    scroll-margin-top: 4.25rem;
+    scroll-margin-top: calc(var(--site-header-height) + var(--details-toc-offset) + 0.35rem);
+  }
+
+  .house-carousel {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .house-carousel-btn {
     display: none;
+  }
+
+  .house-actions .zillow-cta,
+  .house-actions .button-link,
+  .house-actions button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 }
