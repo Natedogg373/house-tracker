@@ -60,6 +60,7 @@ const {
   getHousesDbPath,
   maybeMergeHouseSchoolAssignments,
 } = require("./lib/houses-db");
+const { mountAuth, logAuthStartup } = require("./lib/auth");
 const {
   loadSettings: loadCommuteSettings,
   saveSettings: saveCommuteSettings,
@@ -99,7 +100,20 @@ function commuteQueryFilters(query = {}) {
 const app = express();
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "256kb" }));
+app.use(express.urlencoded({ extended: false, limit: "32kb" }));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true });
+});
+
+app.get("/health", (_req, res) => {
+  res.json({ ok: true });
+});
+
+mountAuth(app);
+
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/about", (_req, res) => {
@@ -160,10 +174,6 @@ app.get("/survey/fill", (req, res) => {
     return;
   }
   res.redirect(302, "/#survey-section");
-});
-
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true });
 });
 
 function currentHouses() {
@@ -922,6 +932,8 @@ function start() {
   } catch (err) {
     console.error("[commute] DB open failed:", err.message || err);
   }
+
+  logAuthStartup();
 
   const port = Number(process.env.PORT) || 3000;
   const server = app.listen(port, () => {

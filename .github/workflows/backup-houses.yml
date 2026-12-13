@@ -30,9 +30,14 @@ jobs:
       - name: Fetch export snapshot
         env:
           EXPORT_URL: https://projectserver.tail6f8e33.ts.net/api/data/export
+          HOUSE_TRACKER_API_TOKEN: ${{ secrets.HOUSE_TRACKER_API_TOKEN }}
         run: |
           mkdir -p data/backup
-          curl -fsS --max-time 120 "$EXPORT_URL" -o data/backup/houses-export.json
+          AUTH=()
+          if [ -n "$HOUSE_TRACKER_API_TOKEN" ]; then
+            AUTH=(-H "Authorization: Bearer $HOUSE_TRACKER_API_TOKEN")
+          fi
+          curl -fsS --max-time 120 "${AUTH[@]}" "$EXPORT_URL" -o data/backup/houses-export.json
           # Pretty-print for readable diffs (fail closed if JSON is invalid).
           python3 -c 'import json,sys; p="data/backup/houses-export.json"; data=json.load(open(p)); json.dump(data, open(p,"w"), indent=2, sort_keys=True); open(p,"a").write("\n")'
           DATE=$(date -u +%Y-%m-%d)

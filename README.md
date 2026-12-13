@@ -36,7 +36,11 @@ Copy `.env.example` to `.env`. `.env` is gitignored; never commit secrets.
 | `SCHOOLS_PATH` | Optional override of school pins (default `data/schools.json`). Sample mode uses `data/sample/schools.json`. |
 | `SURVEY_DB_PATH` | SQLite path for House Survey questions/answers and Prerequisites settings (default `data/survey.db`). On Coolify, set this to a persistent volume path such as `/persist/survey.db`. |
 | `HOUSES_DB_PATH` | SQLite path for listings, price history, interest, and rankings. Defaults to `SURVEY_DB_PATH` (same file) when unset. |
-| `HOUSE_DATA_API_TOKEN` | Bearer token for bot write endpoints under `/api/data/houses/…`. **Writes are rejected (503) when unset.** Export/reads stay public. |
+| `HOUSE_DATA_API_TOKEN` | Bearer token for bot write endpoints under `/api/data/houses/…`. **Writes are rejected (503) when unset.** Export/reads stay public unless the password gate is enabled. |
+| `HOUSE_TRACKER_PASSWORD` | Shared password for the site gate. **Unset = gate disabled** (app works as today, with a startup warning). Set this in Coolify when you are ready to lock the Funnel URL. |
+| `SESSION_SECRET` | Signing key for the `ht_session` cookie. Required for stable sessions across restarts once the gate is on. |
+| `HOUSE_TRACKER_API_TOKEN` | Machine bearer token (`Authorization: Bearer …`) that passes the gate for `/api` and pages. Scheduled jobs and the nightly backup should use this. The existing write token (`HOUSE_DATA_API_TOKEN`) also passes the gate so the bot is not locked out. |
+| `PORTFOLIO_URL` | Origin of Nate’s portfolio/app-library (no trailing slash). Login UI lives there. If unset while the gate is on, this app serves a built-in form at `/login`. |
 | `NOMINATIM_USER_AGENT` | Override the Nominatim User-Agent (a default identifying this app is already set). |
 | `GEOCODE_CACHE_PATH` | Override the geocode cache file (default `data/geocode-cache.json`). |
 | `GEOCODE_PREFETCH` | Set `false` to skip background geocoding of every loaded address. |
@@ -45,6 +49,31 @@ Copy `.env.example` to `.env`. `.env` is gitignored; never commit secrets.
 | `GOOGLE_MAPS_API_KEY` | Used when `COMMUTE_PROVIDER=google` (Routes API `computeRouteMatrix` + Geocoding). |
 
 House Details works without webhook env vars. Adding a house or moving one back from No longer interested needs both webhook variables. Bot **updates** to listing fields need `HOUSE_DATA_API_TOKEN`.
+
+### Shared-password gate
+
+The live Funnel URL is publicly reachable. The **login UI is not in this app** — it is a popup on the portfolio (`PORTFOLIO_URL`) that POSTs here.
+
+If `HOUSE_TRACKER_PASSWORD` is **unset**, the gate is off and every route works as before. Deploying this code does **not** lock anyone out until those env vars are set in Coolify.
+
+When the password **is** set:
+
+| Request | Unauthenticated result |
+| --- | --- |
+| Pages (HTML/static) | `303` to `${PORTFOLIO_URL}/?app=house-tracker&next=<path>` |
+| `/api/*` except health | `401` JSON `{ "error": "Unauthorized.", "code": "UNAUTHORIZED" }` |
+| `GET /api/health` and `GET /health` | Always `200` (Coolify / deploy checks) |
+| `Authorization: Bearer <HOUSE_TRACKER_API_TOKEN>` | Allowed for pages and `/api` |
+
+Login contract (portfolio form, top-level HTML POST, not `fetch`):
+
+- `POST /auth/login` with form fields `password` and optional `next` (same-origin path, default `/`). `next` is validated so it cannot be an open redirect (`https://…`, `//host`, backslashes, header injection → `/`).
+- Correct password: sets `ht_session` (`HttpOnly`, `Secure`, `SameSite=Lax`, 90 days) and `303` to `next`.
+- Wrong password: `303` to `${PORTFOLIO_URL}/apps/house-tracker?error=wrong-password`.
+- Failed attempts are rate-limited per IP (5 per 15 minutes, then `429`).
+- `GET /auth/logout` clears the cookie.
+
+Point Coolify’s HTTP health check at `/api/health` (or `/health`), not `/`, once the gate is enabled.
 
 ### Git pull (legacy JSON sync)
 
@@ -182,7 +211,7 @@ Drive-time sampling from **active** houses (for sale / pending, not soft-deleted
 
 House Details shows a compact median morning / afternoon summary per work location. JSON export (`GET /api/data/export`) includes a `commute` section (settings, locations, samples) without changing the CSV sheet shape.
 
-API (writes are unauthenticated like survey/prerequisites — the app sits behind Tailscale): `GET/POST/PUT/DELETE /api/commute/locations`, `GET/PUT /api/commute/settings`, `GET /api/commute/samples` (filters: `house`, `location`, `from`, `to`, `direction`; `format=csv`), `GET /api/commute/stats`, `POST /api/commute/sample-now`.
+API: `GET/POST/PUT/DELETE /api/commute/locations`, `GET/PUT /api/commute/settings`, `GET /api/commute/samples` (filters: `house`, `location`, `from`, `to`, `direction`; `format=csv`), `GET /api/commute/stats`, `POST /api/commute/sample-now`. When the password gate is on, these need the session cookie or a machine bearer token like every other `/api` route.
 
 ### House Survey
 
@@ -250,9 +279,9 @@ Base URL in production: `https://projectserver.tail6f8e33.ts.net`.
 | `POST` | `/api/data/houses/:slug/price` | Bearer | Append / upsert one price point `{ "week", "price" }` |
 | `PATCH` | `/api/data/houses/:slug/status` | Bearer | Update `status` / `soldDate` / `salePrice` / `listPrice` and/or `interest` |
 | `DELETE` | `/api/data/houses/:slug` | Bearer | Soft-delete (hidden from site reads; still in export) |
-| `GET` | `/api/data/houses/:slug` | public | Single house record |
-| `GET` | `/api/data/export` | public | Full JSON dump (`houses`, `interest`, `rankings`) |
-| `GET` | `/api/data/export?format=csv` | public | Flat sheet-shaped CSV rows for rebuilding Google Sheets |
+| `GET` | `/api/data/houses/:slug` | cookie or bearer (gate); public if gate off | Single house record |
+| `GET` | `/api/data/export` | cookie or bearer (gate); public if gate off | Full JSON dump (`houses`, `interest`, `rankings`) |
+| `GET` | `/api/data/export?format=csv` | cookie or bearer (gate); public if gate off | Flat sheet-shaped CSV rows for rebuilding Google Sheets |
 
 Core filterable fields are typed columns; unknown / long-tail Zillow fields (fireplace, roof, appliances, …) land in a JSON `extras` column automatically — no migration needed for new keys.
 
@@ -408,6 +437,17 @@ HOUSES_DB_PATH=/persist/survey.db
 HOUSE_DATA_API_TOKEN=<long random secret>
 TOMTOM_API_KEY=<TomTom Routing + Search key>
 ```
+
+When you are ready to lock the Funnel URL, also set (do this in Coolify **after** merge, not before — an unset password leaves the app open):
+
+```
+HOUSE_TRACKER_PASSWORD=<shared password>
+SESSION_SECRET=<long random secret>
+HOUSE_TRACKER_API_TOKEN=<long random secret>
+PORTFOLIO_URL=https://<portfolio-host>
+```
+
+Add `HOUSE_TRACKER_API_TOKEN` as a GitHub Actions secret too so the nightly backup can still `GET /api/data/export`. Point Coolify’s health check at `/api/health`.
 
 Also persist geofence / geocode files if you use those features:
 
