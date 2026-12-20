@@ -19,15 +19,26 @@ const backLink = root?.querySelector("#back-details");
 const saveBtn = root?.querySelector("#save-answers");
 const saveStatus = root?.querySelector("#fill-save-status");
 
+const AUTO_SAVE_MS = 600;
+
 let house = null;
+/** Slug requested/loaded — set synchronously so same-house re-entry can skip. */
+let requestedSlug = "";
 let questions = [];
 let sections = [];
 let answersById = new Map();
 let persistTimer = 0;
+let autoSaveTimer = 0;
+/** Monotonic counter bumped on every local edit; used to ignore stale save responses. */
+let editEpoch = 0;
+let dirty = false;
+let saveInFlight = false;
+let saveQueued = false;
 /** @type {Set<string>} */
 const expandedIds = new Set();
 let onHouseTitle = null;
 let bound = false;
+let unloadBound = false;
 
 function showSave(kind, text) {
   if (!saveStatus) return;
@@ -176,33 +187,131 @@ function refreshStatusBadges() {
   }
 }
 
-async function save() {
+function clearAutoSaveTimer() {
+  window.clearTimeout(autoSaveTimer);
+  autoSaveTimer = 0;
+}
+
+function scheduleAutoSave() {
   if (!house) return;
-  saveBtn.disabled = true;
+  dirty = true;
+  editEpoch += 1;
+  clearAutoSaveTimer();
+  autoSaveTimer = window.setTimeout(() => {
+    autoSaveTimer = 0;
+    void save({ reason: "auto" });
+  }, AUTO_SAVE_MS);
+}
+
+/**
+ * Persist current answers. Concurrent calls coalesce: one in-flight save, then one
+ * follow-up with the latest DOM answers so no keystroke is dropped.
+ */
+async function save({ reason = "manual", keepalive = false } = {}) {
+  if (!house) return;
+  if (saveInFlight) {
+    saveQueued = true;
+    dirty = true;
+    return;
+  }
+
+  const slugAtStart = house.slug;
+  const epochAtStart = editEpoch;
+  const payload = { answers: collectAnswers() };
+  clearAutoSaveTimer();
+  dirty = false;
+  saveInFlight = true;
+  saveQueued = false;
+
+  const isManual = reason === "manual";
+  if (isManual) {
+    if (saveBtn) saveBtn.disabled = true;
+    showSave("ok", "Saving…");
+    window.clearTimeout(persistTimer);
+  }
+
+  let succeeded = false;
   try {
-    const res = await fetch(`/api/survey/answers/${encodeURIComponent(house.slug)}`, {
+    const res = await fetch(`/api/survey/answers/${encodeURIComponent(slugAtStart)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ answers: collectAnswers() }),
+      body: JSON.stringify(payload),
+      keepalive: Boolean(keepalive),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Could not save answers.");
-    answersById = new Map((data.answers || []).map((a) => [a.questionId, a]));
-    refreshStatusBadges();
-    showSave("ok", "Answers saved.");
+    succeeded = true;
+
+    // Never overwrite newer in-progress DOM edits with a stale response.
+    if (editEpoch === epochAtStart && house?.slug === slugAtStart && requestedSlug === slugAtStart) {
+      answersById = new Map((data.answers || []).map((a) => [a.questionId, a]));
+      refreshStatusBadges();
+    }
+
+    if (isManual || reason === "auto") {
+      showSave("ok", "Answers saved.");
+    }
   } catch (err) {
+    dirty = true;
     showSave("error", err.message || "Could not save answers.");
   } finally {
-    saveBtn.disabled = false;
+    saveInFlight = false;
+    if (saveBtn && house) saveBtn.disabled = false;
+    const needsFollowUp = saveQueued || dirty;
+    saveQueued = false;
+    if (
+      succeeded &&
+      needsFollowUp &&
+      house?.slug === slugAtStart &&
+      requestedSlug === slugAtStart
+    ) {
+      // Coalesce: one more save with the latest DOM answers.
+      await save({ reason: isManual ? "manual" : "auto", keepalive });
+    } else if (!succeeded && needsFollowUp && !autoSaveTimer && house?.slug === slugAtStart) {
+      // Keep dirty; debounce a retry instead of looping on persistent failures.
+      scheduleAutoSave();
+    }
   }
+}
+
+/** Flush pending edits immediately (house switch / page hide). */
+async function flushPending({ keepalive = false } = {}) {
+  clearAutoSaveTimer();
+  if (!house) return;
+  if (!dirty && !saveQueued && !saveInFlight) return;
+  if (saveInFlight) {
+    saveQueued = true;
+    // Wait for the in-flight save (+ coalesced follow-up) to finish.
+    const started = Date.now();
+    while (saveInFlight && Date.now() - started < 8000) {
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    if (!dirty && !saveQueued) return;
+  }
+  await save({ reason: "flush", keepalive });
+}
+
+function bindUnloadFlush() {
+  if (unloadBound) return;
+  unloadBound = true;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      void flushPending({ keepalive: true });
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    void flushPending({ keepalive: true });
+  });
 }
 
 function bind() {
   if (bound || !listEl || !saveBtn) return;
   bound = true;
   bindAnswerControls(listEl);
+  bindUnloadFlush();
   saveBtn.addEventListener("click", () => {
-    save();
+    clearAutoSaveTimer();
+    void save({ reason: "manual" });
   });
 
   listEl.addEventListener("click", (event) => {
@@ -227,13 +336,35 @@ function bind() {
     render();
   });
 
-  listEl.addEventListener("change", () => refreshStatusBadges());
-  listEl.addEventListener("input", () => refreshStatusBadges());
+  listEl.addEventListener("change", () => {
+    refreshStatusBadges();
+    scheduleAutoSave();
+  });
+  listEl.addEventListener("input", () => {
+    refreshStatusBadges();
+    scheduleAutoSave();
+  });
 }
 
 async function loadHouse(slug) {
   const nextSlug = String(slug || "").trim();
+
+  // Same house already loaded or loading — do not wipe form / collapse cards.
+  if (nextSlug && nextSlug === requestedSlug) {
+    return;
+  }
+
+  // Switching houses (or clearing): flush unsaved edits for the previous house first.
+  if (requestedSlug && requestedSlug !== nextSlug) {
+    await flushPending({ keepalive: false });
+  }
+
+  requestedSlug = nextSlug;
   expandedIds.clear();
+  clearAutoSaveTimer();
+  dirty = false;
+  saveQueued = false;
+
   if (!nextSlug) {
     house = null;
     questions = [];
@@ -252,6 +383,10 @@ async function loadHouse(slug) {
         return data;
       }),
     ]);
+
+    // A newer loadHouse call won the race — abandon this response.
+    if (requestedSlug !== nextSlug) return;
+
     house = (housesPayload.houses || []).find((item) => item.slug === nextSlug) || null;
     if (!house) {
       house = { slug: nextSlug, address: nextSlug };
@@ -277,6 +412,7 @@ async function loadHouse(slug) {
     if (backLink) backLink.href = detailsUrl(house.slug);
     if (typeof onHouseTitle === "function") onHouseTitle(house.address || house.slug);
   } catch (err) {
+    if (requestedSlug !== nextSlug) return;
     showSave("error", err.message || "Could not load survey.");
     house = { slug: nextSlug, address: nextSlug };
     questions = [];
@@ -296,6 +432,7 @@ export function initSurveyFill({ onHouseTitle: titleCb } = {}) {
   render();
   return {
     loadHouse,
-    getSlug: () => house?.slug || "",
+    getSlug: () => requestedSlug || house?.slug || "",
+    flushPending,
   };
 }

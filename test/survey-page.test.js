@@ -46,6 +46,18 @@ describe("survey page URL helpers", () => {
     assert.match(html, /id="survey-fill"/);
     assert.match(html, /id="save-answers"/);
     assert.match(html, /id="fill-question-list"/);
+    assert.match(html, /id="fill-save-status"/);
     assert.match(html, /dashboard\.js/);
+  });
+
+  it("House Details survey wiring skips same-slug reloads and enables auto-save flush", () => {
+    const dashboard = fs.readFileSync(path.join(root, "public/js/dashboard.js"), "utf8");
+    const fill = fs.readFileSync(path.join(root, "public/js/survey-fill.js"), "utf8");
+
+    assert.match(dashboard, /function renderSurveySection/);
+    assert.match(dashboard, /getSlug\(\)\s*===\s*house\.slug/);
+    assert.match(fill, /scheduleAutoSave/);
+    assert.match(fill, /flushPending/);
+    assert.match(fill, /keepalive:\s*Boolean\(keepalive\)|keepalive:\s*true/);
   });
 });

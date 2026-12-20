@@ -459,6 +459,8 @@ function renderSurveySection(house) {
   const href = surveyFillUrl(house.slug);
   if (fillSurveyCta) fillSurveyCta.href = href;
   if (surveySectionFill) surveySectionFill.href = surveyEditUrl();
+  // Background poll / re-render must not wipe unsaved answers or collapse open cards.
+  if (surveyFillApi && surveyFillApi.getSlug() === house.slug) return;
   if (surveyFillApi) surveyFillApi.loadHouse(house.slug);
 }
 
