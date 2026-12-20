@@ -1,8 +1,12 @@
 import { formatMoney, show } from "./common.js";
 import {
+  DALLAS_PROPERTY_TAX_RATE_PERCENT,
   MONTH_NAMES,
   buildLoanSchedule,
   createDefaultLoanState,
+  estimatedHouseValue,
+  migrateLoanCalculatorState,
+  monthlyPropertyTaxFromLoan,
   roundCents,
   standardPiPayment,
 } from "./loan-math.js";
@@ -27,6 +31,10 @@ const els = {
   piSplit: document.querySelector("#loan-pi-split"),
   insurance: document.querySelector("#loan-insurance"),
   propertyTax: document.querySelector("#loan-property-tax"),
+  taxRate: document.querySelector("#loan-tax-rate"),
+  taxAuto: document.querySelector("#loan-tax-auto"),
+  houseValue: document.querySelector("#loan-house-value"),
+  taxHint: document.querySelector("#loan-tax-hint"),
   utilities: document.querySelector("#loan-utilities"),
   hoa: document.querySelector("#loan-hoa"),
   extraHint: document.querySelector("#loan-extra-hint"),
@@ -46,6 +54,8 @@ const els = {
 
 let state = loadState();
 let renderQueued = false;
+/** When true, skip treating property-tax input edits as a manual override (programmatic sync). */
+let syncingTaxField = false;
 
 function loadState() {
   const defaults = createDefaultLoanState();
@@ -53,18 +63,7 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
-    return {
-      ...defaults,
-      ...parsed,
-      rangeRules: Array.isArray(parsed.rangeRules) ? parsed.rangeRules : [],
-      recurringLumps: Array.isArray(parsed.recurringLumps) ? parsed.recurringLumps : [],
-      monthBudgetOverrides: parsed.monthBudgetOverrides && typeof parsed.monthBudgetOverrides === "object"
-        ? parsed.monthBudgetOverrides
-        : {},
-      monthLumpOverrides: parsed.monthLumpOverrides && typeof parsed.monthLumpOverrides === "object"
-        ? parsed.monthLumpOverrides
-        : {},
-    };
+    return migrateLoanCalculatorState(parsed, defaults);
   } catch {
     return defaults;
   }
@@ -104,6 +103,22 @@ function fillMonthSelects() {
   ).join("");
 }
 
+function taxRateDecimal() {
+  const percent = Number(state.dallasTaxRatePercent);
+  const safe = Number.isFinite(percent) && percent >= 0 ? percent : DALLAS_PROPERTY_TAX_RATE_PERCENT;
+  return safe / 100;
+}
+
+function applyAutoPropertyTax({ syncInput = true } = {}) {
+  if (!state.propertyTaxAuto) return;
+  state.propertyTax = monthlyPropertyTaxFromLoan(state.loanAmount, taxRateDecimal());
+  if (syncInput && els.propertyTax) {
+    syncingTaxField = true;
+    els.propertyTax.value = String(state.propertyTax);
+    syncingTaxField = false;
+  }
+}
+
 function bindInputsFromState() {
   els.amount.value = String(state.loanAmount);
   els.amountRange.value = String(clamp(state.loanAmount, els.amountRange));
@@ -114,9 +129,21 @@ function bindInputsFromState() {
   els.startMonth.value = String(state.startMonth);
   els.startYear.value = String(state.startYear);
   els.insurance.value = String(state.insurance);
+  els.taxRate.value = String(state.dallasTaxRatePercent ?? DALLAS_PROPERTY_TAX_RATE_PERCENT);
+  els.taxAuto.checked = Boolean(state.propertyTaxAuto);
+  applyAutoPropertyTax({ syncInput: true });
   els.propertyTax.value = String(state.propertyTax);
   els.utilities.value = String(state.utilities);
   els.hoa.value = String(state.hoaOther);
+  updateTaxFieldMode();
+}
+
+function updateTaxFieldMode() {
+  const auto = Boolean(state.propertyTaxAuto);
+  els.taxAuto.checked = auto;
+  els.propertyTax.toggleAttribute("readonly", auto);
+  els.propertyTax.classList.toggle("is-auto", auto);
+  els.taxRate.toggleAttribute("readonly", false);
 }
 
 function clamp(value, rangeEl) {
@@ -153,7 +180,13 @@ function syncStateFromInputs() {
   state.startMonth = Number(els.startMonth.value) || state.startMonth;
   state.startYear = Math.round(readNumber(els.startYear, state.startYear));
   state.insurance = roundCents(readNumber(els.insurance, 0));
-  state.propertyTax = roundCents(readNumber(els.propertyTax, 0));
+  state.dallasTaxRatePercent = readNumber(els.taxRate, state.dallasTaxRatePercent);
+  state.propertyTaxAuto = Boolean(els.taxAuto.checked);
+  if (state.propertyTaxAuto) {
+    applyAutoPropertyTax({ syncInput: true });
+  } else {
+    state.propertyTax = roundCents(readNumber(els.propertyTax, 0));
+  }
   state.utilities = roundCents(readNumber(els.utilities, 0));
   state.hoaOther = roundCents(readNumber(els.hoa, 0));
 }
@@ -163,6 +196,7 @@ function pairNumberAndRange(numberEl, rangeEl, key) {
     const n = readNumber(numberEl, state[key]);
     state[key] = roundCents(n);
     rangeEl.value = String(clamp(n, rangeEl));
+    if (key === "loanAmount") applyAutoPropertyTax({ syncInput: true });
     saveState();
     queueRender();
   });
@@ -170,6 +204,7 @@ function pairNumberAndRange(numberEl, rangeEl, key) {
     const n = Number(rangeEl.value);
     state[key] = roundCents(n);
     numberEl.value = String(n);
+    if (key === "loanAmount") applyAutoPropertyTax({ syncInput: true });
     saveState();
     queueRender();
   });
@@ -297,6 +332,16 @@ function renderCosts(result) {
     els.piSplit.textContent = "No schedule yet";
   }
 
+  const houseValue = estimatedHouseValue(state.loanAmount);
+  els.houseValue.textContent = formatMoney(houseValue);
+  const ratePercent = Number(state.dallasTaxRatePercent) || DALLAS_PROPERTY_TAX_RATE_PERCENT;
+  if (state.propertyTaxAuto) {
+    els.taxHint.textContent = `Auto: ${formatMoney(houseValue)} × ${ratePercent}% ÷ 12 = ${formatMoney(state.propertyTax)} / mo. Edit the tax field to override manually.`;
+  } else {
+    els.taxHint.textContent = `Manual override active. Re-check “Auto-calculate” to link tax to loan + $200k at ${ratePercent}%.`;
+  }
+  updateTaxFieldMode();
+
   const known = roundCents(pi + result.otherCosts);
   const extra = roundCents(Math.max(0, state.monthlyBudget - known));
   if (result.shortfall?.active) {
@@ -386,8 +431,25 @@ function wireEvents() {
   onFieldChange(els.insurance, () => {
     state.insurance = roundCents(readNumber(els.insurance, 0));
   });
+  onFieldChange(els.taxRate, () => {
+    state.dallasTaxRatePercent = readNumber(els.taxRate, DALLAS_PROPERTY_TAX_RATE_PERCENT);
+    applyAutoPropertyTax({ syncInput: true });
+  });
   onFieldChange(els.propertyTax, () => {
+    if (syncingTaxField) return;
+    // Manual edit breaks the auto link until the user re-enables it.
+    state.propertyTaxAuto = false;
     state.propertyTax = roundCents(readNumber(els.propertyTax, 0));
+    updateTaxFieldMode();
+  });
+  els.taxAuto.addEventListener("change", () => {
+    state.propertyTaxAuto = Boolean(els.taxAuto.checked);
+    if (state.propertyTaxAuto) {
+      applyAutoPropertyTax({ syncInput: true });
+    }
+    updateTaxFieldMode();
+    saveState();
+    queueRender();
   });
   onFieldChange(els.utilities, () => {
     state.utilities = roundCents(readNumber(els.utilities, 0));
@@ -504,4 +566,6 @@ window.__loanCalculator = {
   getState: () => ({ ...state }),
   getSchedule: () => buildLoanSchedule(state),
   standardPiPayment,
+  estimatedHouseValue,
+  monthlyPropertyTaxFromLoan,
 };

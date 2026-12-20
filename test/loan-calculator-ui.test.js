@@ -214,6 +214,139 @@ describe("loan calculator UI (Playwright)", () => {
     await context.close();
   });
 
+  it("auto-calculates Dallas property tax from loan + $200k and updates live", async () => {
+    const { context, page } = await openLoanPage();
+
+    const before = await page.evaluate(() => {
+      const state = window.__loanCalculator.getState();
+      const tax = window.__loanCalculator.monthlyPropertyTaxFromLoan(state.loanAmount);
+      return {
+        auto: state.propertyTaxAuto,
+        loan: state.loanAmount,
+        tax: state.propertyTax,
+        expected: tax,
+        houseValueText: document.querySelector("#loan-house-value")?.textContent || "",
+      };
+    });
+    assert.equal(before.auto, true);
+    assert.equal(before.tax, before.expected);
+    assert.match(before.houseValueText, /\$/);
+
+    await page.fill("#loan-amount", "500000");
+    await page.locator("#loan-amount").dispatchEvent("input");
+    await sleep(200);
+
+    const after = await page.evaluate(() => {
+      const state = window.__loanCalculator.getState();
+      return {
+        loan: state.loanAmount,
+        tax: state.propertyTax,
+        expected: window.__loanCalculator.monthlyPropertyTaxFromLoan(500000),
+        houseValue: window.__loanCalculator.estimatedHouseValue(500000),
+        inputTax: Number(document.querySelector("#loan-property-tax").value),
+        scheduleTax: window.__loanCalculator.getSchedule().months[0]?.propertyTax,
+      };
+    });
+    assert.equal(after.loan, 500000);
+    assert.equal(after.houseValue, 700000);
+    assert.equal(after.tax, after.expected);
+    assert.equal(after.inputTax, after.expected);
+    assert.equal(after.scheduleTax, after.expected);
+    assert.notEqual(after.tax, before.tax);
+
+    // Manual override detaches auto link.
+    await page.locator("#loan-property-tax").evaluate((el) => {
+      el.removeAttribute("readonly");
+    });
+    await page.fill("#loan-property-tax", "800");
+    await page.locator("#loan-property-tax").dispatchEvent("input");
+    await sleep(200);
+
+    const manual = await page.evaluate(() => {
+      const state = window.__loanCalculator.getState();
+      return { auto: state.propertyTaxAuto, tax: state.propertyTax };
+    });
+    assert.equal(manual.auto, false);
+    assert.equal(manual.tax, 800);
+
+    await page.fill("#loan-amount", "550000");
+    await page.locator("#loan-amount").dispatchEvent("input");
+    await sleep(150);
+    const stayed = await page.evaluate(() => window.__loanCalculator.getState().propertyTax);
+    assert.equal(stayed, 800);
+
+    // Re-enable auto.
+    await page.check("#loan-tax-auto");
+    await sleep(200);
+    const relinked = await page.evaluate(() => {
+      const state = window.__loanCalculator.getState();
+      return {
+        auto: state.propertyTaxAuto,
+        tax: state.propertyTax,
+        expected: window.__loanCalculator.monthlyPropertyTaxFromLoan(state.loanAmount),
+      };
+    });
+    assert.equal(relinked.auto, true);
+    assert.equal(relinked.tax, relinked.expected);
+
+    await context.close();
+  });
+
+  it("migrates v1 localStorage static tax onto Dallas auto-tax on load", async () => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 900 },
+      deviceScaleFactor: 1,
+    });
+    const page = await context.newPage();
+    await page.goto(`http://127.0.0.1:${port}/loan-calculator`, {
+      waitUntil: "domcontentloaded",
+      timeout: 30000,
+    });
+    await page.waitForFunction(() => Boolean(window.__loanCalculator?.getSchedule), { timeout: 8000 });
+
+    await page.evaluate(() => {
+      localStorage.setItem(
+        "house-tracker:loan-calculator",
+        JSON.stringify({
+          loanAmount: 420000,
+          monthlyBudget: 4500,
+          aprPercent: 6.5,
+          termYears: 30,
+          startYear: 2026,
+          startMonth: 4,
+          insurance: 150,
+          propertyTax: 400,
+          utilities: 250,
+          hoaOther: 0,
+          rangeRules: [],
+          recurringLumps: [],
+          monthBudgetOverrides: {},
+          monthLumpOverrides: {},
+        })
+      );
+    });
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => Boolean(window.__loanCalculator?.getSchedule), { timeout: 8000 });
+
+    const migrated = await page.evaluate(() => {
+      const state = window.__loanCalculator.getState();
+      return {
+        auto: state.propertyTaxAuto,
+        rate: state.dallasTaxRatePercent,
+        tax: state.propertyTax,
+        expected: window.__loanCalculator.monthlyPropertyTaxFromLoan(420000),
+        checked: document.querySelector("#loan-tax-auto")?.checked,
+      };
+    });
+    assert.equal(migrated.auto, true);
+    assert.equal(migrated.checked, true);
+    assert.equal(migrated.rate, 2.15);
+    assert.equal(migrated.tax, migrated.expected);
+    assert.notEqual(migrated.tax, 400);
+
+    await context.close();
+  });
+
   it("has no horizontal page overflow at mobile width", async () => {
     const { context, page } = await openLoanPage(375);
     await sleep(400);
