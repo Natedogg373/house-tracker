@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Loan Calculator · House Tracker</title>
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#00688f" />
+    <meta name="apple-mobile-web-app-title" content="Houses" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" />
+        <span>House Tracker</span>
+      </a>
+      <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu">
+        <span class="nav-toggle-bars" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href="/">House Details</a>
+        <a href="/map">Map</a>
+        <a href="/rankings">Rankings</a>
+        <a href="/setup">Setup</a>
+        <a href="/commute">Commute</a>
+        <a href="/loan-calculator" aria-current="page">Loan Calculator</a>
+        <a href="/manage">Manage houses</a>
+        <a href="/about">About</a>
+      </nav>
+    </header>
+
+    <main id="loan-calculator-page" class="loan-calculator-page">
+      <section class="panel loan-intro">
+        <h1>Loan Calculator</h1>
+        <p class="lede">
+          Model principal &amp; interest, insurance, tax, and utilities against a monthly budget — then see how
+          extra paydown shortens the timeline.
+        </p>
+      </section>
+
+      <section class="panel loan-summary-panel" aria-labelledby="loan-summary-heading">
+        <div class="loan-section-head">
+          <h2 id="loan-summary-heading">Payoff summary</h2>
+          <p class="muted">Updates live as you change inputs, rules, or individual months.</p>
+        </div>
+        <p id="loan-shortfall" class="banner over hidden" role="status"></p>
+        <div id="loan-summary-metrics" class="metrics loan-summary-metrics"></div>
+        <div class="loan-breakdown" aria-labelledby="loan-breakdown-heading">
+          <h3 id="loan-breakdown-heading" class="loan-subheading">Month 1 monthly spending</h3>
+          <div id="loan-breakdown-bars" class="loan-breakdown-bars"></div>
+        </div>
+      </section>
+
+      <section class="panel loan-inputs-panel" aria-labelledby="loan-inputs-heading">
+        <div class="loan-section-head">
+          <h2 id="loan-inputs-heading">Loan &amp; budget</h2>
+          <p class="muted">Sliders and exact values stay in sync. Settings save automatically.</p>
+        </div>
+
+        <div class="loan-slider-grid">
+          <div class="loan-control">
+            <div class="loan-control-head">
+              <label for="loan-amount">Loan amount</label>
+              <input id="loan-amount" class="loan-number" type="number" min="0" step="1000" inputmode="decimal" />
+            </div>
+            <input id="loan-amount-range" type="range" min="50000" max="1500000" step="5000" />
+          </div>
+
+          <div class="loan-control">
+            <div class="loan-control-head">
+              <label for="loan-budget">Monthly budget</label>
+              <input id="loan-budget" class="loan-number" type="number" min="0" step="50" inputmode="decimal" />
+            </div>
+            <input id="loan-budget-range" type="range" min="500" max="15000" step="50" />
+          </div>
+        </div>
+
+        <div class="loan-fields-grid">
+          <label class="field">
+            Interest rate (APR %)
+            <input id="loan-apr" type="number" min="0" max="30" step="0.01" inputmode="decimal" />
+          </label>
+          <label class="field">
+            Loan term (years)
+            <select id="loan-term-preset">
+              <option value="30">30 years</option>
+              <option value="15">15 years</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </label>
+          <label class="field" id="loan-term-custom-wrap" hidden>
+            Custom term (years)
+            <input id="loan-term-custom" type="number" min="1" max="50" step="1" inputmode="numeric" />
+          </label>
+          <label class="field">
+            Start month
+            <select id="loan-start-month"></select>
+          </label>
+          <label class="field">
+            Start year
+            <input id="loan-start-year" type="number" min="2000" max="2100" step="1" inputmode="numeric" />
+          </label>
+        </div>
+
+        <h3 class="loan-subheading">Monthly costs (editable)</h3>
+        <div class="loan-costs-grid" id="loan-costs-grid">
+          <div class="loan-cost-card" id="loan-pi-card">
+            <span class="loan-cost-label">Regular P&amp;I</span>
+            <span id="loan-pi-value" class="loan-cost-value">—</span>
+            <span id="loan-pi-split" class="loan-cost-hint muted">Principal / interest update after calculate</span>
+          </div>
+          <label class="field">
+            Homeowner's insurance
+            <input id="loan-insurance" type="number" min="0" step="10" inputmode="decimal" />
+          </label>
+          <label class="field">
+            Property tax
+            <input id="loan-property-tax" type="number" min="0" step="10" inputmode="decimal" />
+          </label>
+          <label class="field">
+            Utilities
+            <input id="loan-utilities" type="number" min="0" step="10" inputmode="decimal" />
+          </label>
+          <label class="field">
+            HOA / other
+            <input id="loan-hoa" type="number" min="0" step="10" inputmode="decimal" />
+          </label>
+        </div>
+        <p id="loan-extra-hint" class="muted loan-extra-hint"></p>
+      </section>
+
+      <section class="panel loan-rules-panel" aria-labelledby="loan-rules-heading">
+        <div class="loan-section-head">
+          <h2 id="loan-rules-heading">Bulk adjustments</h2>
+          <p class="muted">Range budgets and recurring bonuses — row edits still win on top.</p>
+        </div>
+
+        <div class="loan-rules-grid">
+          <form id="loan-range-form" class="loan-rule-form" autocomplete="off">
+            <h3 class="loan-subheading">Month-range budget</h3>
+            <div class="loan-rule-fields">
+              <label class="field">
+                From month #
+                <input id="rule-from" name="from" type="number" min="1" step="1" required inputmode="numeric" />
+              </label>
+              <label class="field">
+                To month #
+                <input id="rule-to" name="to" type="number" min="1" step="1" required inputmode="numeric" />
+              </label>
+              <label class="field">
+                Budget ($)
+                <input id="rule-budget" name="budget" type="number" min="0" step="50" required inputmode="decimal" />
+              </label>
+              <button type="submit" class="button-link-solid">Add range</button>
+            </div>
+            <ul id="loan-range-list" class="loan-rule-list" aria-label="Range budget rules"></ul>
+          </form>
+
+          <form id="loan-recurring-form" class="loan-rule-form" autocomplete="off">
+            <h3 class="loan-subheading">Recurring calendar lump sum</h3>
+            <div class="loan-rule-fields">
+              <label class="field">
+                Every
+                <select id="rule-cal-month" name="calendarMonth"></select>
+              </label>
+              <label class="field">
+                Extra principal ($)
+                <input id="rule-lump" name="amount" type="number" min="0" step="100" required inputmode="decimal" />
+              </label>
+              <button type="submit" class="button-link-solid">Add bonus</button>
+            </div>
+            <ul id="loan-recurring-list" class="loan-rule-list" aria-label="Recurring lump sum rules"></ul>
+          </form>
+        </div>
+
+        <div class="loan-rules-actions">
+          <button type="button" id="loan-reset-overrides" class="button-link">Reset overrides</button>
+          <button type="button" id="loan-reset-defaults" class="button-link">Reset defaults</button>
+        </div>
+      </section>
+
+      <section class="panel loan-table-panel" aria-labelledby="loan-table-heading">
+        <div class="loan-section-head">
+          <h2 id="loan-table-heading">Month-by-month schedule</h2>
+          <p class="muted">
+            Edit a month's budget or lump sum to recalculate from that point forward. Customized rows are highlighted.
+          </p>
+        </div>
+        <div class="table-scroll loan-table-scroll">
+          <table class="loan-table" id="loan-schedule-table">
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Budget</th>
+                <th scope="col">Principal</th>
+                <th scope="col">Interest</th>
+                <th scope="col">Other</th>
+                <th scope="col">Extra / lump</th>
+                <th scope="col">Total paid</th>
+                <th scope="col">Balance</th>
+              </tr>
+            </thead>
+            <tbody id="loan-schedule-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/js/nav.js"></script>
+    <script type="module" src="/js/loan-calculator.js"></script>
+  </body>
+</html>

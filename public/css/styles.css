@@ -3916,3 +3916,334 @@ textarea.survey-input {
     box-sizing: border-box;
   }
 }
+
+/* —— Loan Calculator —— */
+.loan-calculator-page {
+  width: min(1120px, calc(100% - 2rem));
+  margin: 1.25rem auto 3rem;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.loan-calculator-page .panel {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.loan-calculator-page label.field,
+.loan-calculator-page .field {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.loan-calculator-page label.field input,
+.loan-calculator-page label.field select,
+.loan-calculator-page .field input,
+.loan-calculator-page .field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.loan-section-head {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.loan-section-head h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: 1.35rem;
+}
+
+.loan-subheading {
+  margin: 1.15rem 0 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.loan-summary-metrics {
+  margin-bottom: 1rem;
+}
+
+.loan-metric-hint {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+}
+
+.loan-breakdown-bars {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.loan-breakdown-row {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.loan-breakdown-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.loan-breakdown-track {
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgba(44, 74, 62, 0.08);
+  overflow: hidden;
+}
+
+.loan-breakdown-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--forest);
+}
+
+.loan-breakdown-fill.tone-principal { background: var(--forest); }
+.loan-breakdown-fill.tone-interest { background: #9a6700; }
+.loan-breakdown-fill.tone-insurance { background: #1d4ed8; }
+.loan-breakdown-fill.tone-tax { background: #9a3412; }
+.loan-breakdown-fill.tone-utilities { background: #0f766e; }
+.loan-breakdown-fill.tone-hoa { background: #5c4d3d; }
+.loan-breakdown-fill.tone-extra { background: #166534; }
+
+.loan-slider-grid,
+.loan-fields-grid,
+.loan-costs-grid,
+.loan-rules-grid {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.loan-slider-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.loan-fields-grid {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  margin-top: 1rem;
+}
+
+.loan-costs-grid {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.loan-control {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.loan-control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.loan-control-head label {
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.loan-number,
+.loan-cell-input {
+  width: 7.5rem;
+  max-width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.loan-calculator-page input[type="range"] {
+  width: 100%;
+  accent-color: var(--forest);
+}
+
+.loan-cost-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(44, 74, 62, 0.05);
+  padding: 0.85rem 0.95rem;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.loan-cost-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.loan-cost-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.loan-cost-hint {
+  font-size: 0.8rem;
+}
+
+.loan-extra-hint {
+  margin-top: 0.85rem;
+}
+
+.loan-rules-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.loan-rule-form {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.9rem 1rem 1rem;
+  background: rgba(255, 252, 247, 0.7);
+  min-width: 0;
+}
+
+.loan-rule-form .loan-subheading {
+  margin-top: 0;
+}
+
+.loan-rule-fields {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  align-items: end;
+  min-width: 0;
+}
+
+.loan-rule-fields .button-link-solid {
+  width: 100%;
+  justify-content: center;
+}
+
+.loan-rule-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.loan-rule-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.92rem;
+}
+
+.loan-rules-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.loan-table-scroll {
+  margin-top: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.loan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 720px;
+}
+
+.loan-table th,
+.loan-table td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.loan-table th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+
+.loan-month-cell {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.loan-row.is-customized {
+  background: rgba(44, 74, 62, 0.06);
+}
+
+.loan-row.is-customized td:first-child {
+  box-shadow: inset 3px 0 0 var(--forest-2);
+}
+
+.loan-cell-input {
+  width: 6.5rem;
+}
+
+@media (max-width: 800px) {
+  .loan-calculator-page {
+    width: min(100% - 1.25rem, 1120px);
+    margin-top: 0.85rem;
+  }
+
+  .loan-slider-grid,
+  .loan-rules-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loan-summary-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .loan-summary-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .loan-control-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loan-number {
+    width: 100%;
+  }
+}
