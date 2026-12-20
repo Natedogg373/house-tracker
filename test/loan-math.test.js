@@ -247,4 +247,65 @@ describe("loan-math", () => {
     assert.equal(withHoa.otherCosts, without.otherCosts + 200);
     assert.ok(withHoa.months[0].extraPaydown < without.months[0].extraPaydown);
   });
+
+  it("estimates house value as loan + $200k and Dallas monthly property tax", async () => {
+    const math = await loadMath();
+    assert.equal(math.LOAN_DOWN_PAYMENT_EQUITY, 200000);
+    assert.equal(math.DALLAS_PROPERTY_TAX_RATE, 0.0215);
+    assert.equal(math.estimatedHouseValue(450000), 650000);
+
+    // (450000 + 200000) * 0.0215 / 12 = 1164.583… → 1164.58
+    const monthly = math.monthlyPropertyTaxFromLoan(450000);
+    assert.equal(monthly, math.roundCents((650000 * 0.0215) / 12));
+    assert.equal(monthly, 1164.58);
+
+    const steeper = math.monthlyPropertyTaxFromLoan(500000, 0.022);
+    assert.equal(steeper, math.roundCents((700000 * 0.022) / 12));
+  });
+
+  it("migrates v1 localStorage (static property tax) onto Dallas auto-tax", async () => {
+    const math = await loadMath();
+    const migrated = math.migrateLoanCalculatorState({
+      loanAmount: 400000,
+      monthlyBudget: 4500,
+      propertyTax: 400, // old static default
+      insurance: 150,
+      utilities: 250,
+      // no propertyTaxAuto / dallasTaxRatePercent — v1 shape
+    });
+
+    assert.equal(migrated.propertyTaxAuto, true);
+    assert.equal(migrated.dallasTaxRatePercent, 2.15);
+    assert.equal(migrated.propertyTax, math.monthlyPropertyTaxFromLoan(400000));
+    assert.notEqual(migrated.propertyTax, 400);
+
+    const manual = math.migrateLoanCalculatorState({
+      loanAmount: 400000,
+      propertyTax: 900,
+      propertyTaxAuto: false,
+      dallasTaxRatePercent: 2.0,
+    });
+    assert.equal(manual.propertyTaxAuto, false);
+    assert.equal(manual.propertyTax, 900);
+  });
+
+  it("recalculates schedule known costs when auto Dallas tax follows loan amount", async () => {
+    const math = await loadMath();
+    const loanAmount = 350000;
+    const propertyTax = math.monthlyPropertyTaxFromLoan(loanAmount);
+    const result = math.buildLoanSchedule({
+      loanAmount,
+      aprPercent: 6,
+      termYears: 30,
+      startYear: 2026,
+      startMonth: 1,
+      monthlyBudget: 5000,
+      insurance: 100,
+      propertyTax,
+      utilities: 100,
+    });
+    assert.equal(result.months[0].propertyTax, propertyTax);
+    assert.equal(result.otherCosts, math.roundCents(100 + propertyTax + 100));
+    assert.ok(result.summary.month1Breakdown.propertyTax === propertyTax);
+  });
 });

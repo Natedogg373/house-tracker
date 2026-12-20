@@ -123,10 +123,6 @@
             <input id="loan-insurance" type="number" min="0" step="10" inputmode="decimal" />
           </label>
           <label class="field">
-            Property tax
-            <input id="loan-property-tax" type="number" min="0" step="10" inputmode="decimal" />
-          </label>
-          <label class="field">
             Utilities
             <input id="loan-utilities" type="number" min="0" step="10" inputmode="decimal" />
           </label>
@@ -135,6 +131,37 @@
             <input id="loan-hoa" type="number" min="0" step="10" inputmode="decimal" />
           </label>
         </div>
+
+        <div class="loan-tax-card" id="loan-tax-card">
+          <div class="loan-tax-card-head">
+            <h3 class="loan-subheading">Property tax (Dallas, TX)</h3>
+            <p class="muted loan-tax-assumption">
+              Estimated house value = loan + $200k down.
+              Monthly tax = value × Dallas rate ÷ 12.
+            </p>
+          </div>
+          <div class="loan-tax-grid">
+            <div class="loan-cost-card loan-house-value-card">
+              <span class="loan-cost-label">Estimated house value</span>
+              <span id="loan-house-value" class="loan-cost-value">—</span>
+              <span class="loan-cost-hint muted">Loan + $200,000</span>
+            </div>
+            <label class="field">
+              Dallas tax rate (%)
+              <input id="loan-tax-rate" type="number" min="0" max="10" step="0.01" inputmode="decimal" />
+            </label>
+            <label class="field">
+              Monthly property tax
+              <input id="loan-property-tax" type="number" min="0" step="10" inputmode="decimal" />
+            </label>
+            <label class="field loan-toggle-field" for="loan-tax-auto">
+              <input id="loan-tax-auto" type="checkbox" />
+              Auto-calculate from house value
+            </label>
+          </div>
+          <p id="loan-tax-hint" class="muted loan-tax-hint"></p>
+        </div>
+
         <p id="loan-extra-hint" class="muted loan-extra-hint"></p>
       </section>
 

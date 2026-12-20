@@ -3,6 +3,16 @@
  * Pure functions — safe to import from Node tests via pathToFileURL.
  */
 
+/** Assumed down payment / equity layered on top of the loan for house-value estimates. */
+export const LOAN_DOWN_PAYMENT_EQUITY = 200000;
+
+/**
+ * Approximate Dallas, TX effective property tax rate (~Dallas County / City of Dallas).
+ * No other constant existed in-repo; keep this as the shared default.
+ */
+export const DALLAS_PROPERTY_TAX_RATE = 0.0215;
+export const DALLAS_PROPERTY_TAX_RATE_PERCENT = 2.15;
+
 export const MONTH_NAMES = [
   "January",
   "February",
@@ -93,6 +103,83 @@ export function otherMonthlyCosts({ insurance = 0, propertyTax = 0, utilities = 
       Number(utilities || 0) +
       Number(hoaOther || 0)
   );
+}
+
+/** Estimated house value = loan amount + $200k down payment / equity. */
+export function estimatedHouseValue(loanAmount, equity = LOAN_DOWN_PAYMENT_EQUITY) {
+  const loan = Number(loanAmount);
+  const eq = Number(equity);
+  return roundCents((Number.isFinite(loan) ? loan : 0) + (Number.isFinite(eq) ? eq : LOAN_DOWN_PAYMENT_EQUITY));
+}
+
+/**
+ * Monthly property tax from house value and an annual rate (decimal, e.g. 0.0215).
+ * `(houseValue * taxRate) / 12`
+ */
+export function monthlyPropertyTaxFromHouseValue(houseValue, taxRate = DALLAS_PROPERTY_TAX_RATE) {
+  const value = Number(houseValue);
+  const rate = Number(taxRate);
+  if (!Number.isFinite(value) || value <= 0 || !Number.isFinite(rate) || rate < 0) return 0;
+  return roundCents((value * rate) / 12);
+}
+
+/** Convenience: monthly tax from loan amount using Loan + $200k house value. */
+export function monthlyPropertyTaxFromLoan(
+  loanAmount,
+  taxRate = DALLAS_PROPERTY_TAX_RATE,
+  equity = LOAN_DOWN_PAYMENT_EQUITY
+) {
+  return monthlyPropertyTaxFromHouseValue(estimatedHouseValue(loanAmount, equity), taxRate);
+}
+
+function taxRateFromPercent(percent) {
+  const p = Number(percent);
+  if (!Number.isFinite(p) || p < 0) return DALLAS_PROPERTY_TAX_RATE;
+  return p / 100;
+}
+
+/**
+ * Normalize / migrate persisted calculator state so v1 localStorage (static $400 tax)
+ * switches to Dallas auto-tax without staying stuck on the old default.
+ */
+export function migrateLoanCalculatorState(parsed, defaults = createDefaultLoanState()) {
+  const base = { ...defaults, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+  const hasAutoFlag = parsed && Object.prototype.hasOwnProperty.call(parsed, "propertyTaxAuto");
+  const hasRate =
+    parsed &&
+    (Object.prototype.hasOwnProperty.call(parsed, "dallasTaxRatePercent") ||
+      Object.prototype.hasOwnProperty.call(parsed, "propertyTaxRatePercent"));
+
+  if (!hasRate) {
+    base.dallasTaxRatePercent = DALLAS_PROPERTY_TAX_RATE_PERCENT;
+  } else if (parsed.dallasTaxRatePercent == null && parsed.propertyTaxRatePercent != null) {
+    base.dallasTaxRatePercent = Number(parsed.propertyTaxRatePercent);
+  }
+
+  // v1 saves never had propertyTaxAuto — enable auto and recompute so refresh picks up Dallas tax.
+  if (!hasAutoFlag) {
+    base.propertyTaxAuto = true;
+  } else {
+    base.propertyTaxAuto = Boolean(parsed.propertyTaxAuto);
+  }
+
+  const rate = taxRateFromPercent(base.dallasTaxRatePercent);
+  if (base.propertyTaxAuto) {
+    base.propertyTax = monthlyPropertyTaxFromLoan(base.loanAmount, rate);
+  } else {
+    base.propertyTax = roundCents(Number(base.propertyTax) || 0);
+  }
+
+  base.rangeRules = Array.isArray(base.rangeRules) ? base.rangeRules : [];
+  base.recurringLumps = Array.isArray(base.recurringLumps) ? base.recurringLumps : [];
+  base.monthBudgetOverrides =
+    base.monthBudgetOverrides && typeof base.monthBudgetOverrides === "object"
+      ? base.monthBudgetOverrides
+      : {};
+  base.monthLumpOverrides =
+    base.monthLumpOverrides && typeof base.monthLumpOverrides === "object" ? base.monthLumpOverrides : {};
+
+  return base;
 }
 
 /**
@@ -457,15 +544,18 @@ function emptySummary(startYear, startMonth) {
 
 export function createDefaultLoanState(now = new Date()) {
   const start = defaultStartMonthYear(now);
+  const loanAmount = 450000;
   return {
-    loanAmount: 450000,
+    loanAmount,
     monthlyBudget: 4500,
     aprPercent: 6.5,
     termYears: 30,
     startYear: start.year,
     startMonth: start.month,
     insurance: 150,
-    propertyTax: 400,
+    propertyTaxAuto: true,
+    dallasTaxRatePercent: DALLAS_PROPERTY_TAX_RATE_PERCENT,
+    propertyTax: monthlyPropertyTaxFromLoan(loanAmount, DALLAS_PROPERTY_TAX_RATE),
     utilities: 250,
     hoaOther: 0,
     rangeRules: [],
