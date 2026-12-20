@@ -536,6 +536,14 @@ describe("survey API", () => {
     assert.equal(status.data.statuses[0].answeredQuestions, 1);
   });
 
+  it("client survey-fill wires debounced auto-save and same-house reload skip", () => {
+    const fill = fs.readFileSync(path.join(__dirname, "..", "public/js/survey-fill.js"), "utf8");
+    const dashboard = fs.readFileSync(path.join(__dirname, "..", "public/js/dashboard.js"), "utf8");
+    assert.match(fill, /AUTO_SAVE_MS\s*=\s*600/);
+    assert.match(fill, /flushPending/);
+    assert.match(dashboard, /getSlug\(\)\s*===\s*house\.slug/);
+  });
+
   it("rejects type changes without confirmation over HTTP", async () => {
     const created = await jsonRequest(port, "/api/survey/questions", {
       method: "POST",

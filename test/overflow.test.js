@@ -179,6 +179,16 @@ describe("responsive overflow (Playwright)", () => {
     });
   }
 
+  it("House Details survey fill does not reload on same-house select change", async () => {
+    // Smoke: dashboard.js must skip surveyFillApi.loadHouse when slug is unchanged
+    // (full persistence coverage lives in survey-ui.test.js Playwright suite).
+    const dashboard = fs.readFileSync(path.join(__dirname, "..", "public/js/dashboard.js"), "utf8");
+    const fill = fs.readFileSync(path.join(__dirname, "..", "public/js/survey-fill.js"), "utf8");
+    assert.match(dashboard, /getSlug\(\)\s*===\s*house\.slug/);
+    assert.match(fill, /scheduleAutoSave/);
+    assert.match(fill, /await flushPending/);
+  });
+
   it("House Details sticky section nav highlights Schools while scrolled", async () => {
     const context = await browser.newContext({
       viewport: { width: 375, height: 812 },
