@@ -8,7 +8,7 @@ const { seedWideHouses } = require("./fixtures/wide-houses/seed");
 
 const WIDTHS = [320, 375, 430];
 const EXTRA_HOME_WIDTHS = [360, 390, 414, 768, 1280];
-const PAGES = ["/", "/map", "/rankings", "/setup", "/commute", "/manage", "/about"];
+const PAGES = ["/", "/map", "/rankings", "/setup", "/commute", "/loan-calculator", "/manage", "/about"];
 const CHROME =
   process.env.CHROME_PATH ||
   ["/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/usr/local/bin/google-chrome"].find((p) =>

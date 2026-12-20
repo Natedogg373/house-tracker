@@ -56,6 +56,7 @@ describe("API", () => {
     assert.match(html, /href="\/rankings"/);
     assert.match(html, /href="\/setup"/);
     assert.match(html, /href="\/commute"/);
+    assert.match(html, /href="\/loan-calculator"/);
     assert.match(html, /href="\/manage"/);
     assert.match(html, /href="\/map"/);
     assert.doesNotMatch(html, /href="\/survey"/);
@@ -171,6 +172,19 @@ describe("API", () => {
     assert.match(html, /House Details/);
     assert.match(html, /\/js\/rankings\.js/);
     assert.match(html, /up\/down arrows/);
+  });
+
+  it("serves the loan calculator page", async () => {
+    const res = await fetch(`http://127.0.0.1:${port}/loan-calculator`);
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.match(html, /Loan Calculator/);
+    assert.match(html, /id="loan-calculator-page"/);
+    assert.match(html, /id="loan-schedule-table"/);
+    assert.match(html, /href="\/loan-calculator"/);
+    assert.match(html, /href="\/commute"/);
+    assert.match(html, /\/js\/loan-calculator\.js/);
+    assert.match(html, /aria-current="page">Loan Calculator/);
   });
 
   it("redirects /graveyard to Manage houses", async () => {

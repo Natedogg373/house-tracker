@@ -140,6 +140,10 @@ app.get("/commute", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "commute.html"));
 });
 
+app.get("/loan-calculator", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "loan-calculator.html"));
+});
+
 // Legacy pages → Setup / Manage / House Details.
 app.get("/add", (_req, res) => {
   res.redirect(302, "/manage?tab=add");
