@@ -212,6 +212,57 @@ export function summaryText(summary) {
   return `${summary.met} of ${summary.total} prerequisites met`;
 }
 
+/**
+ * Count green / yellow / red statuses from scoreHouse results.
+ * Ignores off and neutral (not evaluated).
+ */
+export function countPrereqStatuses(results) {
+  let reds = 0;
+  let yellows = 0;
+  let greens = 0;
+  for (const item of Array.isArray(results) ? results : []) {
+    if (item?.status === "red") reds += 1;
+    else if (item?.status === "yellow") yellows += 1;
+    else if (item?.status === "green") greens += 1;
+  }
+  return { reds, yellows, greens, scored: reds + yellows + greens };
+}
+
+/**
+ * Photo border from red/yellow counts (pure classification rules).
+ * @returns {'green'|'yellow'|'red'}
+ */
+export function photoBorderFromCounts(reds, yellows) {
+  const r = Math.max(0, Math.trunc(Number(reds)) || 0);
+  const y = Math.max(0, Math.trunc(Number(yellows)) || 0);
+  if (r >= 2) return "red";
+  if (r === 1 || y >= 3) return "yellow";
+  return "green";
+}
+
+/**
+ * Border color for house photos from a scoreHouse result (or results array).
+ * Returns null when nothing has been evaluated (no colored border).
+ * @returns {'green'|'yellow'|'red'|null}
+ */
+export function photoBorderColor(scoredOrResults) {
+  if (scoredOrResults == null) return null;
+  const results = Array.isArray(scoredOrResults)
+    ? scoredOrResults
+    : scoredOrResults.results;
+  const counts = countPrereqStatuses(results);
+  if (!counts.scored) return null;
+  return photoBorderFromCounts(counts.reds, counts.yellows);
+}
+
+/** CSS class for a photo border color, or "" when neutral / none. */
+export function photoBorderClass(color) {
+  if (color === "green" || color === "yellow" || color === "red") {
+    return `prereq-photo-border prereq-photo-border-${color}`;
+  }
+  return "";
+}
+
 export function hasOwnField(obj, key) {
   return obj != null && Object.prototype.hasOwnProperty.call(obj, key) && obj[key] !== undefined;
 }

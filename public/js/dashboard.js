@@ -31,6 +31,8 @@ import {
   STATUS_LABELS,
   hasOwnField,
   parseBooleanField,
+  photoBorderClass,
+  photoBorderColor,
   scoreHouse as scoreHousePrereqs,
   summaryText as prereqSummaryText,
 } from "./prerequisites-shared.js";
@@ -50,6 +52,7 @@ const prereqSummaryEl = document.querySelector("#prereq-summary");
 const metricsEl = document.querySelector("#metrics");
 const photoEl = document.querySelector("#photo");
 const photoFallback = document.querySelector("#photo-fallback");
+const mediaCard = document.querySelector("#media-card");
 const mapEl = document.querySelector("#house-map");
 const mapPlaceholder = document.querySelector("#map-placeholder");
 const mapPlaceholderText = document.querySelector("#map-placeholder-text");
@@ -119,6 +122,24 @@ function renderPrereqSummary(scored) {
   }
   prereqSummaryEl.hidden = false;
   prereqSummaryEl.textContent = text;
+}
+
+function renderPhotoBorder(scored) {
+  if (!mediaCard) return;
+  mediaCard.classList.remove(
+    "prereq-photo-border",
+    "prereq-photo-border-green",
+    "prereq-photo-border-yellow",
+    "prereq-photo-border-red"
+  );
+  delete mediaCard.dataset.prereqBorder;
+  const color = photoBorderColor(scored);
+  const classes = photoBorderClass(color);
+  if (!classes) return;
+  for (const name of classes.split(/\s+/)) {
+    if (name) mediaCard.classList.add(name);
+  }
+  mediaCard.dataset.prereqBorder = color;
 }
 
 async function loadPrerequisites() {
@@ -638,6 +659,7 @@ function renderHouse(house) {
     ? scoreHousePrereqs(house, prereqConfig, { schools: payload.schools })
     : null;
   renderPrereqSummary(scored);
+  renderPhotoBorder(scored);
 
   const priceClass = delta ? `price ${delta.kind}` : "price";
   const rows = [
