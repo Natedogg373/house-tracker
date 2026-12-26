@@ -1,5 +1,10 @@
 import { detailsUrl, escapeHtml, fetchHouses, formatMoney, isActiveHouse, show, statusClass } from "./common.js";
 import { surveyFillUrl } from "./survey-shared.js";
+import {
+  photoBorderClass,
+  photoBorderColor,
+  scoreHouse as scoreHousePrereqs,
+} from "./prerequisites-shared.js";
 
 const listEl = document.querySelector("#rank-list");
 const emptyEl = document.querySelector("#empty");
@@ -10,6 +15,8 @@ const EDGE_SCROLL_PX = 56;
 const EDGE_SCROLL_MAX = 18;
 
 let houses = [];
+let schools = [];
+let prereqConfig = null;
 let persistTimer = 0;
 let dragState = null;
 
@@ -118,13 +125,21 @@ function applyNudge(card, steps) {
   reorderAndSave(nextSlugs, slugs);
 }
 
+function thumbBorderClass(house) {
+  if (!prereqConfig) return "";
+  const scored = scoreHousePrereqs(house, prereqConfig, { schools });
+  return photoBorderClass(photoBorderColor(scored));
+}
+
 function thumbHtml(house) {
   const src = String(house.photoUrl || "");
   const alt = house.address ? `Photo of ${house.address}` : "House photo";
+  const border = thumbBorderClass(house);
+  const classes = ["rank-thumb", border].filter(Boolean).join(" ");
   if (src) {
-    return `<img class="rank-thumb" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" />`;
+    return `<img class="${classes}" src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" />`;
   }
-  return `<div class="rank-thumb rank-thumb-empty" aria-hidden="true"></div>`;
+  return `<div class="${classes} rank-thumb-empty" aria-hidden="true"></div>`;
 }
 
 function cardHtml(house, rank, total) {
@@ -192,7 +207,10 @@ function render() {
   listEl.innerHTML = houses.map((house, index) => cardHtml(house, index + 1, total)).join("");
   for (const img of listEl.querySelectorAll(".rank-thumb[src]")) {
     img.addEventListener("error", () => {
-      img.replaceWith(Object.assign(document.createElement("div"), { className: "rank-thumb rank-thumb-empty" }));
+      const empty = document.createElement("div");
+      empty.className = `${img.className} rank-thumb-empty`.replace(/\s+/g, " ").trim();
+      empty.setAttribute("aria-hidden", "true");
+      img.replaceWith(empty);
     });
   }
 }
@@ -368,6 +386,17 @@ async function fetchRankings() {
   return res.json();
 }
 
+async function fetchPrerequisites() {
+  try {
+    const res = await fetch("/api/prerequisites");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Could not load prerequisites.");
+    prereqConfig = data;
+  } catch {
+    prereqConfig = null;
+  }
+}
+
 async function fetchSurveyStatus(slugs) {
   if (!slugs.length) {
     surveyStatusBySlug = new Map();
@@ -385,8 +414,13 @@ async function fetchSurveyStatus(slugs) {
 async function init() {
   bindList();
   try {
-    const [payload, ranking] = await Promise.all([fetchHouses(), fetchRankings()]);
+    const [payload, ranking] = await Promise.all([
+      fetchHouses(),
+      fetchRankings(),
+      fetchPrerequisites(),
+    ]);
     sampleBanner.hidden = payload.source !== "sample";
+    schools = payload.schools || [];
     const interest = payload.interest || { notInterested: [], pendingReactivation: [] };
     houses = orderHouses(payload.houses || [], ranking.slugs || []).filter((house) =>
       isActiveHouse(house, interest)

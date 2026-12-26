@@ -349,6 +349,24 @@ h2 {
   box-shadow: var(--shadow);
 }
 
+/* Prerequisite status ring on house photos (detail + ranking thumbs) */
+.photo-card.prereq-photo-border {
+  border-width: 4px;
+  border-style: solid;
+}
+
+.photo-card.prereq-photo-border-green {
+  border-color: #86efac;
+}
+
+.photo-card.prereq-photo-border-yellow {
+  border-color: #fcd34d;
+}
+
+.photo-card.prereq-photo-border-red {
+  border-color: #fca5a5;
+}
+
 .photo-card > img {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -1148,6 +1166,18 @@ body.is-ranking-drag * {
   object-fit: cover;
   background: #ece6db;
   pointer-events: none;
+}
+
+.rank-thumb.prereq-photo-border-green {
+  box-shadow: 0 0 0 3px #86efac;
+}
+
+.rank-thumb.prereq-photo-border-yellow {
+  box-shadow: 0 0 0 3px #fcd34d;
+}
+
+.rank-thumb.prereq-photo-border-red {
+  box-shadow: 0 0 0 3px #fca5a5;
 }
 
 .rank-thumb-empty {
