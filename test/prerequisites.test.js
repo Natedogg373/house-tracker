@@ -55,25 +55,25 @@ describe("prerequisites scoring", () => {
     assert.equal(SCHOOL_RATING_TOLERANCE, 1);
   });
 
-  it("scores max direction (price): green / yellow / red at ±10% boundaries", () => {
+  it("scores max direction (price): binary green / red at ±10% boundaries", () => {
     const base = { direction: "max", threshold: 100, tolerancePercent: 10, enabled: true };
     assert.equal(scoreValue(89, base), "green");
-    assert.equal(scoreValue(90, base), "yellow");
-    assert.equal(scoreValue(100, base), "yellow");
-    assert.equal(scoreValue(110, base), "yellow");
+    assert.equal(scoreValue(90, base), "green");
+    assert.equal(scoreValue(100, base), "green");
+    assert.equal(scoreValue(110, base), "green");
     assert.equal(scoreValue(111, base), "red");
   });
 
-  it("scores min direction (sqft): green / yellow / red at ±10% boundaries", () => {
+  it("scores min direction (sqft): binary green / red at ±10% boundaries", () => {
     const base = { direction: "min", threshold: 2000, tolerancePercent: 10, enabled: true };
     assert.equal(scoreValue(2201, base), "green");
-    assert.equal(scoreValue(2200, base), "yellow");
-    assert.equal(scoreValue(2000, base), "yellow");
-    assert.equal(scoreValue(1800, base), "yellow");
+    assert.equal(scoreValue(2200, base), "green");
+    assert.equal(scoreValue(2000, base), "green");
+    assert.equal(scoreValue(1800, base), "green");
     assert.equal(scoreValue(1799, base), "red");
   });
 
-  it("scores school ratings with absolute ±1 tolerance", () => {
+  it("scores school ratings with absolute ±1 pass band (binary green / red)", () => {
     const base = {
       direction: "min",
       threshold: 7,
@@ -81,9 +81,9 @@ describe("prerequisites scoring", () => {
       enabled: true,
     };
     assert.equal(scoreValue(9, base), "green");
-    assert.equal(scoreValue(8, base), "yellow");
-    assert.equal(scoreValue(7, base), "yellow");
-    assert.equal(scoreValue(6, base), "yellow");
+    assert.equal(scoreValue(8, base), "green");
+    assert.equal(scoreValue(7, base), "green");
+    assert.equal(scoreValue(6, base), "green");
     assert.equal(scoreValue(5, base), "red");
   });
 
@@ -117,7 +117,7 @@ describe("prerequisites scoring", () => {
   it("handles threshold of zero (e.g. no HOA) without throwing", () => {
     assert.equal(
       scoreValue(0, { direction: "max", threshold: 0, tolerancePercent: 10, enabled: true }),
-      "yellow"
+      "green"
     );
     assert.equal(
       scoreValue(50, { direction: "max", threshold: 0, tolerancePercent: 10, enabled: true }),
@@ -191,12 +191,15 @@ describe("prerequisites scoring", () => {
     };
     const scored = scoreHouse(house, config, { schools });
     const byId = Object.fromEntries(scored.results.map((r) => [r.id, r]));
-    assert.equal(byId.price.status, "yellow");
+    assert.equal(byId.price.status, "green"); // within 10% of 700k → pass
     assert.equal(byId.garage.status, "neutral");
     assert.equal(byId.hasPool.status, "green");
-    assert.equal(byId.schoolElementary.status, "yellow"); // 8 within 1 of 7
-    assert.equal(byId.schoolMiddle.status, "red"); // 5 vs 7
+    assert.equal(byId.schoolElementary.status, "green"); // 8 within 1 of 7 → pass
+    assert.equal(byId.schoolMiddle.status, "red"); // 5 vs 7 → fail
     assert.equal(byId.baths.status, "off");
+    assert.ok(byId.price.met);
+    assert.ok(byId.schoolElementary.met);
+    assert.equal(byId.schoolMiddle.met, false);
     assert.ok(scored.summary.total >= 4);
   });
 

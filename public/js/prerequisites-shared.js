@@ -3,16 +3,16 @@
 export const SCHOOL_RATING_TOLERANCE = 1;
 
 export const STATUS_LABELS = Object.freeze({
-  green: "Meets (better than threshold)",
-  yellow: "Within tolerance of threshold",
-  red: "Below threshold",
+  green: "Passes (meets or within tolerance)",
+  yellow: "Passes (meets or within tolerance)",
+  red: "Fails (outside threshold)",
   neutral: "No data",
   off: "Not scored",
 });
 
 export const STATUS_ICONS = Object.freeze({
   green: "✓",
-  yellow: "~",
+  yellow: "✓",
   red: "✗",
   neutral: "–",
   off: "",
@@ -41,7 +41,9 @@ export function parseBooleanField(value) {
 }
 
 /**
- * @returns {'green'|'yellow'|'red'|'neutral'|'off'}
+ * Binary pass/fail scoring for individual requirements.
+ * Values within the tolerance band pass (green); outside and worse fail (red).
+ * @returns {'green'|'red'|'neutral'|'off'}
  */
 export function scoreValue(
   value,
@@ -54,7 +56,7 @@ export function scoreValue(
 
   if (toleranceAbsolute != null) {
     const absTol = Math.max(0, Number(toleranceAbsolute) || 0);
-    if (Math.abs(v - t) <= absTol) return "yellow";
+    if (Math.abs(v - t) <= absTol) return "green";
     const better = direction === "max" ? v < t : v > t;
     return better ? "green" : "red";
   }
@@ -63,7 +65,7 @@ export function scoreValue(
   const absT = Math.abs(t);
   const deltaRatio = absT === 0 ? (v === 0 ? 0 : Infinity) : Math.abs(v - t) / absT;
 
-  if (deltaRatio <= tol) return "yellow";
+  if (deltaRatio <= tol) return "green";
 
   const better = direction === "max" ? v < t : v > t;
   return better ? "green" : "red";
@@ -145,6 +147,7 @@ export function scoreHouse(house, config, { schools } = {}) {
       id: criterion.id,
       status,
       value,
+      // green = pass; legacy yellow (within-tolerance) also counts as pass
       met: status === "green" || status === "yellow",
     };
   });
@@ -213,30 +216,34 @@ export function summaryText(summary) {
 }
 
 /**
- * Count green / yellow / red statuses from scoreHouse results.
- * Ignores off and neutral (not evaluated).
+ * Count green / red statuses from scoreHouse results (fails = reds).
+ * Ignores off and neutral (not evaluated). Legacy yellow counts as pass (green).
  */
 export function countPrereqStatuses(results) {
   let reds = 0;
-  let yellows = 0;
   let greens = 0;
   for (const item of Array.isArray(results) ? results : []) {
     if (item?.status === "red") reds += 1;
-    else if (item?.status === "yellow") yellows += 1;
-    else if (item?.status === "green") greens += 1;
+    else if (item?.status === "green" || item?.status === "yellow") greens += 1;
   }
-  return { reds, yellows, greens, scored: reds + yellows + greens };
+  return {
+    reds,
+    yellows: 0,
+    greens,
+    fails: reds,
+    scored: reds + greens,
+  };
 }
 
 /**
- * Photo border from red/yellow counts (pure classification rules).
+ * Photo border from failed-requirement count (pure classification rules).
+ * 0 fails → green, 1–3 → yellow, 4+ → red.
  * @returns {'green'|'yellow'|'red'}
  */
-export function photoBorderFromCounts(reds, yellows) {
-  const r = Math.max(0, Math.trunc(Number(reds)) || 0);
-  const y = Math.max(0, Math.trunc(Number(yellows)) || 0);
-  if (r >= 2) return "red";
-  if (r === 1 || y >= 3) return "yellow";
+export function photoBorderFromCounts(fails) {
+  const f = Math.max(0, Math.trunc(Number(fails)) || 0);
+  if (f >= 4) return "red";
+  if (f >= 1) return "yellow";
   return "green";
 }
 
@@ -252,7 +259,7 @@ export function photoBorderColor(scoredOrResults) {
     : scoredOrResults.results;
   const counts = countPrereqStatuses(results);
   if (!counts.scored) return null;
-  return photoBorderFromCounts(counts.reds, counts.yellows);
+  return photoBorderFromCounts(counts.fails);
 }
 
 /** CSS class for a photo border color, or "" when neutral / none. */
@@ -261,6 +268,15 @@ export function photoBorderClass(color) {
     return `prereq-photo-border prereq-photo-border-${color}`;
   }
   return "";
+}
+
+/**
+ * Detail-box display status: binary green/red (legacy yellow → green pass).
+ * Neutral / off / empty are unchanged.
+ */
+export function detailBoxStatus(status) {
+  if (status === "yellow") return "green";
+  return status || "";
 }
 
 export function hasOwnField(obj, key) {

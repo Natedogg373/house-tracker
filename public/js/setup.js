@@ -28,7 +28,7 @@ function setTab(tab, { syncUrl = true } = {}) {
   if (ledeEl) {
     ledeEl.textContent =
       next === "prerequisites"
-        ? "Set hard filters that color House Details metrics green, yellow, or red."
+        ? "Set hard filters that color House Details metrics green (pass) or red (fail)."
         : "Edit sections and questions for the shared visit checklist.";
   }
   document.title =
