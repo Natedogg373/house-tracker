@@ -29,6 +29,7 @@ import {
   SCHOOL_LEVEL_CRITERION_IDS,
   STATUS_ICONS,
   STATUS_LABELS,
+  detailBoxStatus,
   hasOwnField,
   parseBooleanField,
   photoBorderClass,
@@ -89,7 +90,8 @@ let payload = {
 };
 
 function metric(label, value, extra = "", prereqStatus = "") {
-  const status = prereqStatus && prereqStatus !== "off" ? prereqStatus : "";
+  const raw = prereqStatus && prereqStatus !== "off" ? prereqStatus : "";
+  const status = detailBoxStatus(raw);
   const classes = ["metric", extra, status ? `prereq-${status}` : ""]
     .filter(Boolean)
     .join(" ");
@@ -452,7 +454,8 @@ function schoolRowHtml(school, scored) {
   const district = school.district ? escapeHtml(school.district) : "District unknown";
   const criterionId = SCHOOL_LEVEL_CRITERION_IDS[school.level];
   const prereqStatus = criterionId && scored?.byId?.[criterionId]?.status;
-  const status = prereqStatus && prereqStatus !== "off" ? prereqStatus : "";
+  const raw = prereqStatus && prereqStatus !== "off" ? prereqStatus : "";
+  const status = detailBoxStatus(raw);
   const classes = ["school-row", status ? `prereq-${status}` : ""].filter(Boolean).join(" ");
   const cue =
     status && STATUS_ICONS[status]

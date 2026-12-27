@@ -4,40 +4,36 @@ const {
   countPrereqStatuses,
   photoBorderFromCounts,
   photoBorderColor,
+  scoreValue,
 } = require("../lib/prerequisites");
 
 describe("photoBorderFromCounts", () => {
-  it("maps (0 red, 0 yellow) to green", () => {
-    assert.equal(photoBorderFromCounts(0, 0), "green");
+  it("maps 0 fails to green", () => {
+    assert.equal(photoBorderFromCounts(0), "green");
   });
 
-  it("maps (0 red, 2 yellow) to green", () => {
-    assert.equal(photoBorderFromCounts(0, 2), "green");
+  it("maps 1 fail to yellow", () => {
+    assert.equal(photoBorderFromCounts(1), "yellow");
   });
 
-  it("maps (0 red, 3 yellow) to yellow", () => {
-    assert.equal(photoBorderFromCounts(0, 3), "yellow");
+  it("maps 3 fails to yellow", () => {
+    assert.equal(photoBorderFromCounts(3), "yellow");
   });
 
-  it("maps (1 red, 0 yellow) to yellow", () => {
-    assert.equal(photoBorderFromCounts(1, 0), "yellow");
+  it("maps 4 fails to red", () => {
+    assert.equal(photoBorderFromCounts(4), "red");
   });
 
-  it("maps (1 red, 2 yellow) to yellow (single red caps at yellow)", () => {
-    assert.equal(photoBorderFromCounts(1, 2), "yellow");
+  it("maps more than 4 fails to red", () => {
+    assert.equal(photoBorderFromCounts(5), "red");
+    assert.equal(photoBorderFromCounts(10), "red");
   });
 
-  it("maps (2 red, 0 yellow) to red", () => {
-    assert.equal(photoBorderFromCounts(2, 0), "red");
-  });
-
-  it("maps (2 red, 3 yellow) to red", () => {
-    assert.equal(photoBorderFromCounts(2, 3), "red");
-  });
-
-  it("treats invalid counts as zero", () => {
-    assert.equal(photoBorderFromCounts(null, undefined), "green");
-    assert.equal(photoBorderFromCounts("2", "0"), "red");
+  it("treats invalid counts as zero (green)", () => {
+    assert.equal(photoBorderFromCounts(null), "green");
+    assert.equal(photoBorderFromCounts(undefined), "green");
+    assert.equal(photoBorderFromCounts("4"), "red");
+    assert.equal(photoBorderFromCounts("1"), "yellow");
   });
 });
 
@@ -58,7 +54,7 @@ describe("photoBorderColor / empty edge cases", () => {
     );
   });
 
-  it("counts only green / yellow / red toward the border", () => {
+  it("counts only green / red toward the border (legacy yellow counts as pass)", () => {
     assert.deepEqual(
       countPrereqStatuses([
         { status: "green" },
@@ -67,11 +63,11 @@ describe("photoBorderColor / empty edge cases", () => {
         { status: "neutral" },
         { status: "off" },
       ]),
-      { reds: 1, yellows: 1, greens: 1, scored: 3 }
+      { reds: 1, yellows: 0, greens: 2, fails: 1, scored: 3 }
     );
   });
 
-  it("derives border color from scoreHouse-shaped results", () => {
+  it("derives border color from fail count on scoreHouse-shaped results", () => {
     assert.equal(
       photoBorderColor({
         results: [
@@ -87,8 +83,42 @@ describe("photoBorderColor / empty edge cases", () => {
       "yellow"
     );
     assert.equal(
-      photoBorderColor([{ status: "red" }, { status: "red" }, { status: "yellow" }]),
+      photoBorderColor([
+        { status: "red" },
+        { status: "red" },
+        { status: "red" },
+      ]),
+      "yellow"
+    );
+    assert.equal(
+      photoBorderColor([
+        { status: "red" },
+        { status: "red" },
+        { status: "red" },
+        { status: "red" },
+      ]),
       "red"
     );
+  });
+});
+
+describe("detail box binary pass/fail aligns with fail counts", () => {
+  it("scores within-tolerance values as green (pass), not yellow", () => {
+    const base = { direction: "max", threshold: 100, tolerancePercent: 10, enabled: true };
+    assert.equal(scoreValue(100, base), "green");
+    assert.equal(scoreValue(110, base), "green");
+    assert.equal(scoreValue(111, base), "red");
+  });
+
+  it("uses the same red = fail rule for border thresholds", () => {
+    const results = [
+      { status: "green" },
+      { status: "green" },
+      { status: "red" },
+    ];
+    const counts = countPrereqStatuses(results);
+    assert.equal(counts.fails, 1);
+    assert.equal(photoBorderFromCounts(counts.fails), "yellow");
+    assert.equal(photoBorderColor(results), "yellow");
   });
 });
