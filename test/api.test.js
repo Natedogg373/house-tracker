@@ -59,6 +59,10 @@ describe("API", () => {
     assert.match(html, /href="\/loan-calculator"/);
     assert.match(html, /href="\/manage"/);
     assert.match(html, /href="\/map"/);
+    assert.match(html, /class="portfolio-link"/);
+    assert.match(html, /href="https:\/\/nates-portfolio\.pages\.dev"/);
+    assert.match(html, /← Portfolio/);
+    assert.match(html, /aria-current="page">House Details/);
     assert.doesNotMatch(html, /href="\/survey"/);
     assert.doesNotMatch(html, /href="\/prerequisites"/);
     assert.doesNotMatch(html, /href="\/graveyard"/);
