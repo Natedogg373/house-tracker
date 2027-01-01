@@ -124,8 +124,33 @@ export async function fetchHouses() {
   return res.json();
 }
 
+/**
+ * House Details home URL. Prefers the brand link so a future BASE_PATH
+ * (e.g. /house) does not require hard-coded absolute-root paths here.
+ */
+export function detailsHomeUrl() {
+  const hasWindow = typeof window !== "undefined" && window.location?.href;
+  const base = hasWindow ? window.location.href : "http://localhost/";
+  if (typeof document !== "undefined") {
+    const brandHref = document.querySelector(".brand")?.getAttribute("href");
+    if (brandHref && !/^https?:/i.test(brandHref) && !brandHref.startsWith("//")) {
+      try {
+        return new URL(brandHref, base);
+      } catch {
+        /* fall through */
+      }
+    }
+  }
+  // Node unit tests (and any non-DOM caller) have no document/window.
+  return new URL("/", base);
+}
+
 export function detailsUrl(slug) {
-  return `/?house=${encodeURIComponent(slug)}`;
+  const url = detailsHomeUrl();
+  url.search = "";
+  url.hash = "";
+  if (slug) url.searchParams.set("house", slug);
+  return `${url.pathname}${url.search}`;
 }
 
 export function slugFromLocation(location = window.location) {
@@ -133,10 +158,10 @@ export function slugFromLocation(location = window.location) {
 }
 
 export function setHouseUrl(slug, { replace = true } = {}) {
-  const url = new URL(window.location.href);
-  url.pathname = "/";
+  const url = detailsHomeUrl();
+  url.search = "";
+  url.hash = "";
   if (slug) url.searchParams.set("house", slug);
-  else url.searchParams.delete("house");
   const method = replace ? "replaceState" : "pushState";
   history[method]({ house: slug || "" }, "", `${url.pathname}${url.search}${url.hash}`);
 }

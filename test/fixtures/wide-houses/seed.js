@@ -43,14 +43,19 @@ function slugify(address) {
 function buildHouse(index) {
   const number = [9101, 14007, 9223, 99, 11850, 7738, 8026, 8915, 9028, 9178][index % 10] + index * 3;
   const street = STREETS[index % STREETS.length];
-  const address = `${number} ${street} Dr, Dallas, TX 752${String(30 + (index % 20)).padStart(2, "0")}`;
+  // Occasionally emit an extra-long address / URL to stress overflow-wrap.
+  const longSuffix =
+    index % 7 === 0
+      ? " North Central Expressway Frontage Road Extension Suite 1200B"
+      : "";
+  const address = `${number} ${street} Dr${longSuffix}, Dallas, TX 752${String(30 + (index % 20)).padStart(2, "0")}`;
   const slug = slugify(`${number}-${street}-dr-dallas-tx`);
   const statuses = [
     "For sale (price cut 12/4/2026)",
     "Pending (since 11/18/2026)",
     "For sale",
-    "Contingent — inspection period extended through 12/20/2026",
-    "Sold (found 11/22/2026; price/date not shown; last listed $549,000)",
+    "Contingent — inspection period extended through 12/20/2026 with lender underwriting notes",
+    "Sold (found 11/22/2026; price/date not shown; last listed $549,000; buyer financing fell through once)",
   ];
   const listPrice = 450000 + index * 17333;
   const weeks = [];
@@ -71,7 +76,7 @@ function buildHouse(index) {
   return {
     slug,
     address,
-    zillowUrl: `https://www.zillow.com/homedetails/${encodeURIComponent(address)}/1_zpid/`,
+    zillowUrl: `https://www.zillow.com/homedetails/${encodeURIComponent(address).replace(/%20/g, "-")}/extremely-long-path-segment-for-overflow-testing-${index}/1_zpid/`,
     photoUrl: index % 4 === 0 ? "" : `/img/placeholder.svg`,
     status: statuses[index % statuses.length],
     listPrice,

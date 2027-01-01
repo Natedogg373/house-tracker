@@ -7,6 +7,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test test/*.test.js",
+    "test:e2e": "node --test tests/e2e/*.spec.js",
+    "test:overflow": "node --test test/overflow.test.js tests/e2e/no-horizontal-overflow.spec.js",
     "survey:import": "node scripts/survey-import.js",
     "houses:import": "node scripts/houses-import.js",
     "commute:sample": "node scripts/commute-sample.js",

@@ -356,7 +356,10 @@ Restart `npm start`, submit a house on `/add` (or reactivate from the Graveyard)
 
 ```bash
 npm test
+npm run test:e2e
 ```
+
+`npm test` runs the Node unit/API suite under `test/`. `npm run test:e2e` runs Playwright horizontal-overflow checks in `tests/e2e/` (Chrome required; set `CHROME_PATH` if needed). Point `BASE_URL` at an already-running server (including a future `/house` base path) to skip the in-test boot.
 
 ## Auto-deploy
 
