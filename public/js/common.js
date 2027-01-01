@@ -129,15 +129,20 @@ export async function fetchHouses() {
  * (e.g. /house) does not require hard-coded absolute-root paths here.
  */
 export function detailsHomeUrl() {
-  const brandHref = document.querySelector(".brand")?.getAttribute("href");
-  if (brandHref && !/^https?:/i.test(brandHref) && !brandHref.startsWith("//")) {
-    try {
-      return new URL(brandHref, window.location.href);
-    } catch {
-      /* fall through */
+  const hasWindow = typeof window !== "undefined" && window.location?.href;
+  const base = hasWindow ? window.location.href : "http://localhost/";
+  if (typeof document !== "undefined") {
+    const brandHref = document.querySelector(".brand")?.getAttribute("href");
+    if (brandHref && !/^https?:/i.test(brandHref) && !brandHref.startsWith("//")) {
+      try {
+        return new URL(brandHref, base);
+      } catch {
+        /* fall through */
+      }
     }
   }
-  return new URL(".", window.location.href);
+  // Node unit tests (and any non-DOM caller) have no document/window.
+  return new URL("/", base);
 }
 
 export function detailsUrl(slug) {
