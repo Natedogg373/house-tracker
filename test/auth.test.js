@@ -265,6 +265,10 @@ describe("password gate", () => {
     assert.match(html, /name="password"/);
     assert.match(html, /name="next"/);
     assert.match(html, /value="\/map"/);
+    assert.match(html, /class="portfolio-link"/);
+    assert.match(html, /href="https:\/\/nates-portfolio\.pages\.dev"/);
+    assert.match(html, /← Portfolio/);
+    assert.doesNotMatch(html, /class="portfolio-link"[^>]*target="_blank"/);
 
     const unauth = await request(port, "/commute");
     assert.equal(unauth.status, 303);

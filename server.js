@@ -60,7 +60,9 @@ const {
   getHousesDbPath,
   maybeMergeHouseSchoolAssignments,
 } = require("./lib/houses-db");
+const fs = require("fs");
 const { mountAuth, logAuthStartup } = require("./lib/auth");
+const { replaceSiteHeader } = require("./lib/site-header");
 const {
   loadSettings: loadCommuteSettings,
   saveSettings: saveCommuteSettings,
@@ -79,6 +81,12 @@ const {
   startCommuteScheduler,
   openCommuteDb,
 } = require("./lib/commute");
+
+function sendPublicHtml(res, relativeFile, pathname) {
+  const filePath = path.join(__dirname, "public", relativeFile);
+  const html = fs.readFileSync(filePath, "utf8");
+  res.type("html").send(replaceSiteHeader(html, pathname));
+}
 
 function commuteQueryFilters(query = {}) {
   const locationRaw = query.location ?? query.locations ?? "";
@@ -114,35 +122,40 @@ app.get("/health", (_req, res) => {
 
 mountAuth(app);
 
-app.use(express.static(path.join(__dirname, "public")));
+// Pretty page routes (before static) so the shared header is injected consistently.
+app.get("/", (_req, res) => {
+  sendPublicHtml(res, "index.html", "/");
+});
 
 app.get("/about", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "about.html"));
+  sendPublicHtml(res, "about.html", "/about");
 });
 
 app.get("/rankings", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "rankings.html"));
+  sendPublicHtml(res, "rankings.html", "/rankings");
 });
 
 app.get("/map", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "map.html"));
+  sendPublicHtml(res, "map.html", "/map");
 });
 
 app.get("/setup", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "setup.html"));
+  sendPublicHtml(res, "setup.html", "/setup");
 });
 
 app.get("/manage", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "manage.html"));
+  sendPublicHtml(res, "manage.html", "/manage");
 });
 
 app.get("/commute", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "commute.html"));
+  sendPublicHtml(res, "commute.html", "/commute");
 });
 
 app.get("/loan-calculator", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "loan-calculator.html"));
+  sendPublicHtml(res, "loan-calculator.html", "/loan-calculator");
 });
+
+app.use(express.static(path.join(__dirname, "public")));
 
 // Legacy pages → Setup / Manage / House Details.
 app.get("/add", (_req, res) => {
