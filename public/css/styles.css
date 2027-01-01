@@ -45,6 +45,7 @@ body {
   min-height: 100%;
   max-width: 100%;
   overflow-x: visible;
+  padding-bottom: env(safe-area-inset-bottom);
   font-family: var(--font);
   color: var(--ink);
   background:
@@ -71,12 +72,19 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 6vw;
+  padding:
+    max(0.9rem, env(safe-area-inset-top))
+    max(6vw, env(safe-area-inset-right))
+    0.9rem
+    max(6vw, env(safe-area-inset-left));
   background: var(--forest);
   color: #f6f3ee;
   position: sticky;
   top: 0;
   z-index: 2000;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .header-start {
@@ -198,12 +206,15 @@ main {
 select {
   appearance: none;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%232c4a3e' d='M5 8l5 5 5-5'/%3E%3C/svg%3E") right 0.8rem center no-repeat;
   color: var(--ink);
   border-radius: 12px;
   padding: 0.85rem 2.4rem 0.85rem 0.95rem;
   font: 600 1.02rem var(--font);
+  box-sizing: border-box;
 }
 
 select:focus,
@@ -1303,6 +1314,59 @@ body.is-ranking-drag * {
   }
 }
 
+@media (max-width: 380px) {
+  .metrics,
+  .grave-metrics,
+  .loan-summary-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rank-card,
+  .rank-placeholder {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+
+  .rank-handle {
+    display: none;
+  }
+
+  .rank-link {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .rank-thumb {
+    width: 48px;
+    height: 48px;
+  }
+
+  .page-tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .page-tab {
+    width: 100%;
+    text-align: center;
+  }
+
+  .commute-locations-actions,
+  .commute-settings-actions,
+  .commute-samples-actions,
+  .commute-pager {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .commute-locations-actions > *,
+  .commute-settings-actions > *,
+  .commute-samples-actions > *,
+  .commute-pager > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 .toolbar-row {
   display: grid;
   gap: 0.75rem;
@@ -1682,7 +1746,7 @@ body.map-page main.map-main {
 .leaflet-tooltip.map-tip {
   padding: 0;
   white-space: normal;
-  max-width: min(280px, calc(100vw - 2.5rem));
+  max-width: min(280px, 100%);
 }
 
 .leaflet-tooltip.map-tip.leaflet-tooltip-top:before {
@@ -1703,8 +1767,8 @@ body.map-page main.map-main {
 
 .leaflet-popup.map-tip-popup .leaflet-popup-content {
   margin: 0;
-  min-width: min(200px, calc(100vw - 2.5rem));
-  max-width: min(280px, calc(100vw - 2.5rem));
+  min-width: min(200px, 100%);
+  max-width: min(280px, 100%);
 }
 
 .leaflet-popup.map-tip-popup .leaflet-popup-tip {
@@ -1732,9 +1796,9 @@ body.map-page main.map-main {
   grid-template-columns: 56px minmax(0, 1fr);
   gap: 0.55rem;
   box-sizing: border-box;
-  min-width: min(220px, calc(100vw - 2.5rem));
+  min-width: 0;
   width: 100%;
-  max-width: min(280px, calc(100vw - 2.5rem));
+  max-width: min(280px, 100%);
   padding: 0.7rem 0.8rem;
   background: #fff;
   color: #1f1b16;
@@ -1742,7 +1806,7 @@ body.map-page main.map-main {
   border: 0;
   border-radius: 12px;
   box-shadow: none;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
   white-space: normal;
 }
 
@@ -1855,7 +1919,11 @@ button,
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4rem max(0.75rem, env(safe-area-inset-right)) 0.4rem max(0.75rem, env(safe-area-inset-left));
+    padding:
+      max(0.4rem, env(safe-area-inset-top))
+      max(0.75rem, env(safe-area-inset-right))
+      0.4rem
+      max(0.75rem, env(safe-area-inset-left));
   }
 
   .header-start {
@@ -2237,7 +2305,7 @@ button,
   .leaflet-tooltip.map-tip,
   .leaflet-popup.map-tip-popup .leaflet-popup-content,
   .map-tip-card {
-    max-width: min(260px, calc(100vw - 2rem));
+    max-width: min(260px, 100%);
   }
 
   .leaflet-popup.map-tip-popup .map-tip-card {
@@ -3482,6 +3550,7 @@ textarea.survey-input {
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
   min-width: 0;
+  overscroll-behavior-x: contain;
 }
 
 .commute-table {
@@ -3696,6 +3765,27 @@ textarea.survey-input {
   flex-wrap: wrap;
   gap: 0.45rem;
   margin-top: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.manage-page,
+.setup-page {
+  width: min(1120px, calc(100% - 1.5rem));
+  max-width: 100%;
+  min-width: 0;
+  margin: 1.5rem auto 4rem;
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+}
+
+@media (max-width: 839px) {
+  .manage-page,
+  .setup-page {
+    width: min(1120px, calc(100% - 1rem));
+    margin: 1rem auto 3rem;
+  }
 }
 
 .page-tab {
@@ -3780,13 +3870,32 @@ textarea.survey-input {
 .details-content {
   min-width: 0;
   max-width: 100%;
+  width: 100%;
   display: grid;
   gap: 1.1rem;
   overflow-x: clip;
+  justify-items: stretch;
+}
+
+.details-content > *,
+#house-view,
+#empty {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .details-section {
   scroll-margin-top: calc(var(--site-header-height) + 1rem);
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.toolbar label,
+.toolbar-row label {
   min-width: 0;
   max-width: 100%;
 }
@@ -4304,6 +4413,11 @@ textarea.survey-input {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-x: contain;
 }
 
 .loan-table {

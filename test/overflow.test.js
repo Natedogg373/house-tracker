@@ -6,8 +6,8 @@ const path = require("path");
 const { spawn } = require("child_process");
 const { seedWideHouses } = require("./fixtures/wide-houses/seed");
 
-const WIDTHS = [320, 375, 430];
-const EXTRA_HOME_WIDTHS = [360, 390, 414, 768, 1280];
+const WIDTHS = [320, 375, 390, 430, 1280];
+const EXTRA_HOME_WIDTHS = [360, 414, 768];
 const PAGES = ["/", "/map", "/rankings", "/setup", "/commute", "/loan-calculator", "/manage", "/about"];
 const CHROME =
   process.env.CHROME_PATH ||

@@ -1,0 +1,60 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "data/backup/**"
+      - "**.md"
+  pull_request:
+    paths-ignore:
+      - "data/backup/**"
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit + API tests
+        run: npm test
+
+  overflow-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome
+        run: |
+          if ! command -v google-chrome-stable >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y google-chrome-stable || true
+          fi
+          google-chrome-stable --version || google-chrome --version
+
+      - name: Horizontal overflow e2e
+        env:
+          CHROME_PATH: /usr/bin/google-chrome-stable
+        run: npm run test:e2e
