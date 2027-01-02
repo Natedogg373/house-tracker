@@ -71,6 +71,50 @@ export function collapseToggleHtml(question, { expanded = false, trailingHtml = 
   </button>`;
 }
 
+/** Stable storage key for Other / unassigned section (id is null). */
+export const OTHER_SECTION_KEY = "__other__";
+
+export function sectionStorageKey(sectionId) {
+  if (sectionId == null || sectionId === "") return OTHER_SECTION_KEY;
+  return String(sectionId);
+}
+
+/**
+ * Category accordion header: title + live count + rotating chevron.
+ * Defaults collapsed (aria-expanded=false) unless expanded is true.
+ */
+export function sectionToggleHtml({ title, progressHtml, expanded = false } = {}) {
+  return `<button type="button" class="survey-section-toggle" aria-expanded="${
+    expanded ? "true" : "false"
+  }">
+    <span class="survey-section-title">${escapeHtml(title || "Untitled section")}</span>
+    ${progressHtml || ""}
+    <span class="survey-collapse-chevron" aria-hidden="true"></span>
+  </button>`;
+}
+
+export function loadExpandedSectionKeys(storageKey) {
+  if (!storageKey || typeof sessionStorage === "undefined") return new Set();
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.map((value) => String(value)));
+  } catch {
+    return new Set();
+  }
+}
+
+export function persistExpandedSectionKeys(storageKey, keys) {
+  if (!storageKey || typeof sessionStorage === "undefined") return;
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify([...keys]));
+  } catch {
+    /* private mode / quota — ignore */
+  }
+}
+
 export function answerHasContent(answer) {
   if (!answer) return false;
   if (String(answer.notes || "").trim()) return true;

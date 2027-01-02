@@ -6,9 +6,15 @@ import {
   bindAnswerControls,
   collapseToggleHtml,
   groupQuestionsBySection,
+  loadExpandedSectionKeys,
+  persistExpandedSectionKeys,
   readAnswerValue,
   sectionProgress,
+  sectionStorageKey,
+  sectionToggleHtml,
 } from "./survey-shared.js";
+
+const SECTION_EXPANDED_STORAGE_KEY = "house-tracker:survey-fill:expanded-sections";
 
 const root = document.querySelector("#survey-fill");
 const listEl = root?.querySelector("#fill-question-list");
@@ -36,9 +42,22 @@ let saveInFlight = false;
 let saveQueued = false;
 /** @type {Set<string>} */
 const expandedIds = new Set();
+/** Section accordion keys (sessionStorage); empty = all collapsed (fresh default). */
+const expandedSectionKeys = loadExpandedSectionKeys(SECTION_EXPANDED_STORAGE_KEY);
 let onHouseTitle = null;
 let bound = false;
 let unloadBound = false;
+
+function persistSectionExpanded() {
+  persistExpandedSectionKeys(SECTION_EXPANDED_STORAGE_KEY, expandedSectionKeys);
+}
+
+function toggleSectionExpanded(sectionId) {
+  const key = sectionStorageKey(sectionId);
+  if (expandedSectionKeys.has(key)) expandedSectionKeys.delete(key);
+  else expandedSectionKeys.add(key);
+  persistSectionExpanded();
+}
 
 function showSave(kind, text) {
   if (!saveStatus) return;
@@ -106,16 +125,19 @@ function cardHtml(question) {
 function sectionBlockHtml(group) {
   if (!group.questions.length) return "";
   const progress = sectionProgress(group.questions, answersById);
-  return `<li class="survey-section survey-section-fill" data-section-id="${escapeHtml(group.id || "")}">
-    <div class="survey-section-head">
-      <h2 class="survey-section-title">${escapeHtml(group.title)}</h2>
-      <p class="survey-section-progress" aria-label="${progress.answered} of ${progress.total} answered">
-        ${progress.answered}/${progress.total} answered
-      </p>
+  const expanded = expandedSectionKeys.has(sectionStorageKey(group.id));
+  const progressHtml = `<p class="survey-section-progress" aria-label="${progress.answered} of ${progress.total} answered">
+      ${progress.answered}/${progress.total} answered
+    </p>`;
+  return `<li class="survey-section survey-section-fill ${
+    expanded ? "is-expanded" : "is-collapsed"
+  }" data-section-id="${escapeHtml(group.id || "")}">
+    ${sectionToggleHtml({ title: group.title, progressHtml, expanded })}
+    <div class="survey-section-body" ${expanded ? "" : "hidden"}>
+      <ol class="survey-question-list survey-section-questions">
+        ${group.questions.map(cardHtml).join("")}
+      </ol>
     </div>
-    <ol class="survey-question-list survey-section-questions">
-      ${group.questions.map(cardHtml).join("")}
-    </ol>
   </li>`;
 }
 
@@ -315,6 +337,26 @@ function bind() {
   });
 
   listEl.addEventListener("click", (event) => {
+    const sectionToggle = event.target.closest(".survey-section-toggle");
+    if (sectionToggle) {
+      const section = sectionToggle.closest(".survey-section");
+      if (!section) return;
+      const draftAnswers = collectAnswers();
+      for (const item of draftAnswers) {
+        const prev = answersById.get(item.questionId) || {};
+        answersById.set(item.questionId, {
+          ...prev,
+          questionId: item.questionId,
+          questionVersion: questions.find((q) => q.id === item.questionId)?.version,
+          value: item.value,
+          notes: item.notes,
+        });
+      }
+      toggleSectionExpanded(section.dataset.sectionId || null);
+      render();
+      return;
+    }
+
     const toggle = event.target.closest(".survey-collapse-toggle");
     if (!toggle) return;
     const card = toggle.closest(".survey-card");
