@@ -2450,6 +2450,65 @@ button,
   padding: 0;
 }
 
+.survey-section-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.survey-section-toggle:hover {
+  background: #f7f3ec;
+}
+
+.survey-section-toggle .survey-section-title {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.survey-section-toggle .survey-section-progress {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.survey-section-toggle .survey-collapse-chevron {
+  justify-self: end;
+}
+
+.survey-section.is-expanded > .survey-section-toggle .survey-collapse-chevron {
+  transform: rotate(-135deg);
+}
+
+.survey-section-body {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.survey-section-body[hidden] {
+  display: none !important;
+}
+
 .survey-section-head {
   display: flex;
   flex-wrap: wrap;
@@ -2481,6 +2540,12 @@ button,
   color: var(--muted);
   font-size: 0.92rem;
   font-weight: 600;
+}
+
+.survey-section-edit-label {
+  margin: 0;
+  flex: 1 1 12rem;
+  font-size: 0.92rem;
 }
 
 .survey-section-controls {
@@ -3011,6 +3076,26 @@ textarea.survey-input {
   }
 
   .survey-collapse-chevron {
+    grid-area: chevron;
+  }
+
+  .survey-section-toggle {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title chevron"
+      "progress chevron";
+  }
+
+  .survey-section-toggle .survey-section-title {
+    grid-area: title;
+    font-size: 1.12rem;
+  }
+
+  .survey-section-toggle .survey-section-progress {
+    grid-area: progress;
+  }
+
+  .survey-section-toggle .survey-collapse-chevron {
     grid-area: chevron;
   }
 

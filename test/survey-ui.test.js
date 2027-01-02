@@ -63,6 +63,22 @@ describe("survey expand UI helpers", () => {
     assert.doesNotMatch(html, /Answer type|Section name/i);
   });
 
+  it("renders a category section toggle collapsed by default with count slot", async () => {
+    const shared = await import(pathToFileURL(path.join(root, "public/js/survey-shared.js")).href);
+    const html = shared.sectionToggleHtml({
+      title: "Seller & History",
+      progressHtml: `<p class="survey-section-progress" aria-label="1 of 4 answered">1/4 answered</p>`,
+      expanded: false,
+    });
+    assert.match(html, /survey-section-toggle/);
+    assert.match(html, /aria-expanded="false"/);
+    assert.match(html, /Seller &amp; History|Seller & History/);
+    assert.match(html, /1\/4 answered/);
+    assert.match(html, /survey-collapse-chevron/);
+    assert.equal(shared.sectionStorageKey(null), shared.OTHER_SECTION_KEY);
+    assert.equal(shared.sectionStorageKey("abc"), "abc");
+  });
+
   it("renders rating answers as radio pills with clear", async () => {
     const shared = await import(pathToFileURL(path.join(root, "public/js/survey-shared.js")).href);
     const html = shared.answerControlHtml(
@@ -117,6 +133,11 @@ describe("survey expand UI helpers", () => {
     assert.match(css, /survey-title-short/);
     assert.match(css, /survey-title-full/);
     assert.match(css, /rating-pills/);
+    assert.match(css, /\.survey-section-toggle/);
+    assert.match(css, /min-height:\s*44px/);
+    assert.match(fill, /survey-section-toggle|sectionToggleHtml/);
+    assert.match(fill, /SECTION_EXPANDED_STORAGE_KEY|expanded-sections/);
+    assert.match(setup, /survey-section-toggle|sectionToggleHtml/);
   });
 
   it("dashboard skips survey reload when the selected house slug is unchanged", () => {
@@ -201,7 +222,20 @@ describe("survey fill persistence (Playwright)", () => {
       const select = document.querySelector("#house-select");
       return Boolean(select && select.options.length > 0 && select.value);
     }, { timeout: 10000 });
-    await page.waitForSelector("#fill-question-list .survey-card", { timeout: 10000 });
+    await page.waitForSelector("#fill-question-list .survey-section-toggle", { timeout: 10000 });
+  }
+
+  async function expandSectionForQuestion(page, questionId) {
+    await page.evaluate((id) => {
+      const card = document.querySelector(`#fill-question-list .survey-card[data-id="${CSS.escape(id)}"]`);
+      const section = card?.closest(".survey-section");
+      const toggle = section?.querySelector(".survey-section-toggle");
+      if (toggle && toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+    }, questionId);
+    await page.waitForSelector(
+      `#fill-question-list .survey-card[data-id="${questionId}"]`,
+      { state: "visible", timeout: 5000 }
+    );
   }
 
   it("same-house re-render does not wipe draft answers or collapse open cards", async () => {
@@ -210,6 +244,7 @@ describe("survey fill persistence (Playwright)", () => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
     await openHouseDetails(page, slug);
+    await expandSectionForQuestion(page, question.id);
 
     await page.click(`#fill-question-list .survey-card[data-id="${question.id}"] .survey-collapse-toggle`);
     await page.waitForSelector(
@@ -256,6 +291,7 @@ describe("survey fill persistence (Playwright)", () => {
     );
 
     await openHouseDetails(page, slug);
+    await expandSectionForQuestion(page, question.id);
     await page.click(`#fill-question-list .survey-card[data-id="${question.id}"] .survey-collapse-toggle`);
     const value = `auto-saved ${Date.now()}`;
     await page.fill(
@@ -281,6 +317,7 @@ describe("survey fill persistence (Playwright)", () => {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
     await openHouseDetails(page, slugA);
+    await expandSectionForQuestion(page, question.id);
 
     await page.click(`#fill-question-list .survey-card[data-id="${question.id}"] .survey-collapse-toggle`);
     const value = `flush-on-switch ${Date.now()}`;

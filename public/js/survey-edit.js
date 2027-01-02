@@ -4,9 +4,15 @@ import {
   TYPE_LABELS,
   collapseToggleHtml,
   groupQuestionsBySection,
+  loadExpandedSectionKeys,
+  persistExpandedSectionKeys,
   questionDisplayTitle,
+  sectionStorageKey,
+  sectionToggleHtml,
   typeSelectHtml,
 } from "./survey-shared.js";
+
+const SECTION_EXPANDED_STORAGE_KEY = "house-tracker:survey-edit:expanded-sections";
 
 const root = document.querySelector("#survey-edit");
 const listEl = root?.querySelector("#edit-question-list");
@@ -20,6 +26,24 @@ let sections = [];
 let persistTimer = 0;
 /** @type {Set<string>} */
 const expandedIds = new Set();
+/** Section accordion keys (sessionStorage); empty = all collapsed (fresh default). */
+const expandedSectionKeys = loadExpandedSectionKeys(SECTION_EXPANDED_STORAGE_KEY);
+
+function persistSectionExpanded() {
+  persistExpandedSectionKeys(SECTION_EXPANDED_STORAGE_KEY, expandedSectionKeys);
+}
+
+function setSectionExpanded(sectionId, expanded) {
+  const key = sectionStorageKey(sectionId);
+  if (expanded) expandedSectionKeys.add(key);
+  else expandedSectionKeys.delete(key);
+  persistSectionExpanded();
+}
+
+function toggleSectionExpanded(sectionId) {
+  const key = sectionStorageKey(sectionId);
+  setSectionExpanded(sectionId, !expandedSectionKeys.has(key));
+}
 
 function showSave(kind, text) {
   saveStatus.hidden = false;
@@ -140,6 +164,7 @@ function cardHtml(question, index, total, sectionId) {
 
 function sectionBlockHtml(group, sectionIndex, sectionTotal) {
   const isOther = group.id == null;
+  const expanded = expandedSectionKeys.has(sectionStorageKey(group.id));
   const questionsHtml = group.questions
     .map((q, i) => cardHtml(q, i, group.questions.length, group.id))
     .join("");
@@ -156,7 +181,7 @@ function sectionBlockHtml(group, sectionIndex, sectionTotal) {
       </div>`;
 
   const titleControl = isOther
-    ? `<h2 class="survey-section-title">${escapeHtml(group.title)}</h2>`
+    ? `<p class="survey-section-edit-label muted">Questions without a named section</p>`
     : `<label class="survey-section-title-field">
         <span class="visually-hidden">Section title</span>
         <input class="survey-input section-title-input" type="text" maxlength="120" value="${escapeHtml(
@@ -164,24 +189,31 @@ function sectionBlockHtml(group, sectionIndex, sectionTotal) {
         )}" />
       </label>`;
 
-  return `<li class="survey-section" data-section-id="${escapeHtml(group.id || "")}">
-    <div class="survey-section-head">
-      ${titleControl}
-      <p class="survey-section-progress">${group.questions.length} question${
-        group.questions.length === 1 ? "" : "s"
-      }</p>
-      ${controls}
+  const count = group.questions.length;
+  const progressHtml = `<p class="survey-section-progress">${count} question${
+    count === 1 ? "" : "s"
+  }</p>`;
+
+  return `<li class="survey-section ${
+    expanded ? "is-expanded" : "is-collapsed"
+  }" data-section-id="${escapeHtml(group.id || "")}">
+    ${sectionToggleHtml({ title: group.title, progressHtml, expanded })}
+    <div class="survey-section-body" ${expanded ? "" : "hidden"}>
+      <div class="survey-section-head survey-section-edit-tools">
+        ${titleControl}
+        ${controls}
+      </div>
+      <ol class="survey-question-list survey-section-questions" aria-label="${escapeHtml(
+        group.title || "Section"
+      )} questions">
+        ${questionsHtml || `<li class="survey-section-empty muted">No questions in this section yet.</li>`}
+      </ol>
+      ${
+        isOther
+          ? ""
+          : `<button type="button" class="text-btn add-question-here">+ Add question here</button>`
+      }
     </div>
-    <ol class="survey-question-list survey-section-questions" aria-label="${escapeHtml(
-      group.title || "Section"
-    )} questions">
-      ${questionsHtml || `<li class="survey-section-empty muted">No questions in this section yet.</li>`}
-    </ol>
-    ${
-      isOther
-        ? ""
-        : `<button type="button" class="text-btn add-question-here">+ Add question here</button>`
-    }
   </li>`;
 }
 
@@ -246,6 +278,7 @@ async function addQuestion(sectionId = null) {
     });
     questions.push(data.question);
     expandedIds.add(data.question.id);
+    setSectionExpanded(sectionId, true);
     render();
     const card = listEl.querySelector(`.survey-card[data-id="${CSS.escape(data.question.id)}"]`);
     card?.querySelector(".question-text")?.focus();
@@ -266,6 +299,7 @@ async function addSection() {
       body: JSON.stringify({ title: "New section" }),
     });
     sections.push(data.section);
+    setSectionExpanded(data.section.id, true);
     render();
     const block = listEl.querySelector(
       `.survey-section[data-section-id="${CSS.escape(data.section.id)}"]`
@@ -517,6 +551,15 @@ function bind() {
   });
 
   listEl.addEventListener("click", (event) => {
+    const sectionToggle = event.target.closest(".survey-section-toggle");
+    if (sectionToggle) {
+      const section = sectionToggle.closest(".survey-section");
+      if (!section) return;
+      toggleSectionExpanded(section.dataset.sectionId || null);
+      render();
+      return;
+    }
+
     const toggle = event.target.closest(".survey-collapse-toggle");
     if (toggle) {
       const card = toggle.closest(".survey-card");
